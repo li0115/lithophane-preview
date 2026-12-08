@@ -524,7 +524,7 @@ $("#lamp").onclick=toggleLamp;
 /* ---------- boot ---------- */
 renderSize();renderThumbs();go(0);init3D();setColor();
 loadSamples().then(s=>{SAMPLES=s;if(!restored&&!st.photos.some(Boolean)){st.photos=[0,1,2,3].map(i=>s[i]?{...s[i]}:null).concat([null]);photosChanged()}});
-window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code}};
+window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},geo:{heightmap,topmap,layout,topDims,T_MIN,T_MAX,T_BLANK,BAND,BASE_H}};
 })();
 </script>
 </body>
