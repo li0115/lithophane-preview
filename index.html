@@ -175,15 +175,17 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
   </section>
 
   <section class="step" id="p2">
-    <div class="head"><h1>排列與裁切</h1><p>這是燈罩展開後的樣子。拖曳照片調整位置，滾輪或滑桿縮放。</p></div>
+    <div class="head"><h1>排列與裁切</h1><p>這是燈罩展開後的樣子，每一格就是實際的一面。拖曳照片可以上下左右移動，滾輪或滑桿可以放大縮小。</p></div>
     <div class="card">
       <div class="tool"><button class="btn2" id="autoArr">重設全部裁切</button><button class="btn2" id="morePh">＋ 加照片</button><button class="btn2" id="toPreview">看 3D 預覽</button></div>
       <div class="stripbox" id="stripbox"><canvas id="strip"></canvas></div>
       <p class="cap" id="stripCap"></p>
       <div class="selbar">
         <div><h3 id="selName">未選取照片</h3>
-          <div class="rng"><label for="zoom">縮放</label><input type="range" id="zoom" min="100" max="300" value="100"><output id="zoomO">100%</output></div>
-          <div class="row" style="margin-top:6px"><button class="btn2" id="rot">旋轉 90°</button><button class="btn2" id="mvL">往前</button><button class="btn2" id="mvR">往後</button><button class="btn2" id="rep">更換</button><button class="btn2" id="del">移除</button></div>
+          <div class="rng"><label for="zoom">縮放</label><input type="range" id="zoom" min="30" max="400" value="100"><output id="zoomO">100%</output></div>
+          <div class="row" style="margin-top:6px"><button class="btn2" id="nL" aria-label="照片左移">← 左移</button><button class="btn2" id="nR" aria-label="照片右移">右移 →</button><button class="btn2" id="nU" aria-label="照片上移">↑ 上移</button><button class="btn2" id="nD" aria-label="照片下移">↓ 下移</button><button class="btn2" id="nC">置中</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn2" id="fitAll">完整顯示</button><button class="btn2" id="fitFill">填滿此面</button><button class="btn2" id="rot">旋轉 90°</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn2" id="mvL">與前一面交換</button><button class="btn2" id="mvR">與後一面交換</button><button class="btn2" id="rep">更換</button><button class="btn2" id="del">移除</button></div>
         </div>
         <div><h3>明暗微調</h3>
           <div class="rng"><label for="bri">亮度</label><input type="range" id="bri" min="-30" max="30" value="0"><output id="briO">0</output></div>
@@ -294,10 +296,12 @@ $("#clearAll").onclick=()=>{st.photos=[null,null,null,null];photosChanged()};
 
 /* ---------- layout + drawing ---------- */
 function layout(){const H=st.h*10;if(st.shape==="box"){const W=st.w*10,D=st.dp*10,lens=[W,D,W,D];let x=0;const segs=lens.map((l,k)=>{const s={x0:x,w:l,pi:st.photos[k]?k:null,slot:k,label:names()[k]};x+=l;return s});return{total:x,H,segs}}
- const per=Math.PI*st.d*10,idx=st.photos.map((p,i)=>p?i:null).filter(i=>i!==null),n=idx.length;
- if(!n)return{total:per,H,segs:[{x0:0,w:per,pi:null,slot:0,label:"素面"}]};return{total:per,H,segs:idx.map((pi,k)=>({x0:k*per/n,w:per/n,pi,slot:pi,label:names()[pi]}))}}
-function drawPhoto(g,p,x,y,w,h){const r=p.rot%180!==0,iw=r?p.img.height:p.img.width,ih=r?p.img.width:p.img.height,s=Math.max(w/iw,h/ih)*p.zoom,mx=(iw*s-w)/2,my=(ih*s-h)/2;
- g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x+w/2+p.ox*mx,y+h/2+p.oy*my);g.rotate(p.rot*Math.PI/180);g.drawImage(p.img,-p.img.width*s/2,-p.img.height*s/2,p.img.width*s,p.img.height*s);g.restore()}
+ const per=Math.PI*st.d*10;return{total:per,H,segs:[0,1,2,3].map(k=>({x0:k*per/4,w:per/4,pi:st.photos[k]?k:null,slot:k,label:names()[k]}))}}
+const pdim=p=>p.rot%180?[p.img.height,p.img.width]:[p.img.width,p.img.height];
+const containZoom=(p,w,h)=>{const[iw,ih]=pdim(p);return Math.min(w/iw,h/ih)/Math.max(w/iw,h/ih)};
+const clampP=p=>{p.zoom=Math.max(.3,Math.min(4,p.zoom));p.ox=Math.max(-1.2,Math.min(1.2,p.ox));p.oy=Math.max(-1.2,Math.min(1.2,p.oy))};
+function drawPhoto(g,p,x,y,w,h,blank="#d6d6d6"){const[iw,ih]=pdim(p),s=Math.max(w/iw,h/ih)*p.zoom;
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.fillStyle=blank;g.fillRect(x,y,w,h);g.translate(x+w/2+p.ox*w,y+h/2+p.oy*h);g.rotate(p.rot*Math.PI/180);g.drawImage(p.img,-p.img.width*s/2,-p.img.height*s/2,p.img.width*s,p.img.height*s);g.restore()}
 
 /* ---------- step 3: strip editor ---------- */
 const strip=$("#strip");let sv={};
@@ -307,23 +311,26 @@ function drawStrip(){const L=layout(),box=$("#stripbox"),cw=box.clientWidth-30;i
  L.segs.forEach(s=>{const x=s.x0*k,sw=s.w*k;if(s.pi!==null)drawPhoto(g,st.photos[s.pi],x,0,sw,h);else{g.save();g.fillStyle="#f3f2ee";g.fillRect(x,0,sw,h);g.strokeStyle="#d8d6d0";g.beginPath();g.rect(x,0,sw,h);g.clip();for(let t=-h;t<sw;t+=12){g.beginPath();g.moveTo(x+t,h);g.lineTo(x+t+h,0);g.stroke()}g.restore()}});
  g.filter="none";const bp=BAND*k;g.fillStyle="rgba(20,20,20,.5)";g.fillRect(0,0,w,bp);g.fillRect(0,h-bp,w,bp);
  L.segs.forEach((s,i)=>{const x=s.x0*k,sw=s.w*k;if(i){g.fillStyle="#fff";g.fillRect(x-1,0,2,h)}
-  g.font="600 12px Inter,'Noto Sans TC',sans-serif";const t=s.pi===null&&st.shape==="box"?s.label+"・點此加照片":s.label,tw=g.measureText(t).width+14;g.fillStyle="rgba(0,0,0,.62)";g.fillRect(x+8,h-bp-28,tw,20);g.fillStyle="#fff";g.fillText(t,x+15,h-bp-14);
+  g.font="600 12px Inter,'Noto Sans TC',sans-serif";const t=s.pi===null?s.label+"・點此加照片":s.label+" "+(s.w/10).toFixed(1)+"×"+st.h+" cm",tw=Math.min(sw-16,g.measureText(t).width+14);g.fillStyle="rgba(0,0,0,.62)";g.fillRect(x+8,h-bp-28,tw,20);g.fillStyle="#fff";g.fillText(t,x+15,h-bp-14);
   if(s.pi!==null&&s.pi===st.sel){g.strokeStyle="#ff5a3c";g.lineWidth=3;g.strokeRect(x+1.5,1.5,sw-3,h-3)}});
  const n=st.photos.filter(Boolean).length,blank=L.segs.filter(s=>s.pi===null).length,m=$("#arrMsg");
- $("#stripCap").textContent=`展開長度 ${(L.total/10).toFixed(1)} cm × 高 ${st.h} cm · 上下深色帶為 ${BAND} mm 邊框`;
- if(!n){m.className="msg warn";m.textContent="還沒有照片，燈罩會是素面。"}else if(st.shape==="box"&&blank){m.className="msg warn";m.textContent=`還有 ${blank} 面沒有照片，會做成素面。`}else{m.className="msg ok";m.textContent="✓ 燈罩已全部排滿。"}
+ $("#stripCap").textContent=`展開長度 ${(L.total/10).toFixed(1)} cm × 高 ${st.h} cm · 每面 ${L.segs.map(s=>(s.w/10).toFixed(1)).filter((v,i,a)=>a.indexOf(v)===i).join(" / ")} × ${st.h} cm · 上下深色帶為 ${BAND} mm 邊框${st.shape==="box"&&st.w!==st.dp?" · 寬與深不同，所以正背面和側面寬度不同":""}`;
+ if(!n){m.className="msg warn";m.textContent="還沒有照片，燈罩會是素面。"}else if(blank){m.className="msg warn";m.textContent=`還有 ${blank} 面沒有照片，會做成素面。`}else{m.className="msg ok";m.textContent="✓ 燈罩已全部排滿。"}
  selUI()}
 function segAt(px){const L=sv.L;if(!L)return null;const mm=px/sv.k;return L.segs.find(s=>mm>=s.x0&&mm<s.x0+s.w)||null}
 let drag=null;
-strip.addEventListener("pointerdown",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s)return;if(s.pi===null){if(st.shape==="box"){pickSlot=s.slot;$("#fileOne").click()}return}
- st.sel=s.pi;const p=st.photos[s.pi],iw=p.rot%180?p.img.height:p.img.width,ih=p.rot%180?p.img.width:p.img.height,sw=s.w*sv.k,sc=Math.max(sw/iw,sv.h/ih)*p.zoom;
- drag={x:e.clientX,y:e.clientY,ox:p.ox,oy:p.oy,mx:(iw*sc-sw)/2,my:(ih*sc-sv.h)/2,p};strip.setPointerCapture(e.pointerId);strip.classList.add("drag");drawStrip()});
-strip.addEventListener("pointermove",e=>{if(!drag)return;const p=drag.p;if(drag.mx>.5)p.ox=Math.max(-1,Math.min(1,drag.ox+(e.clientX-drag.x)/drag.mx));if(drag.my>.5)p.oy=Math.max(-1,Math.min(1,drag.oy+(e.clientY-drag.y)/drag.my));drawStrip();if(G)G.retex()});
+strip.addEventListener("pointerdown",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s)return;if(s.pi===null){pickSlot=s.slot;$("#fileOne").click();return}
+ st.sel=s.pi;const p=st.photos[s.pi];drag={x:e.clientX,y:e.clientY,ox:p.ox,oy:p.oy,sw:s.w*sv.k,sh:sv.h,p};strip.setPointerCapture(e.pointerId);strip.classList.add("drag");drawStrip()});
+strip.addEventListener("pointermove",e=>{if(!drag)return;const p=drag.p;p.ox=drag.ox+(e.clientX-drag.x)/drag.sw;p.oy=drag.oy+(e.clientY-drag.y)/drag.sh;clampP(p);drawStrip();if(G)G.retex()});
 const endDrag=()=>{drag=null;strip.classList.remove("drag")};strip.addEventListener("pointerup",endDrag);strip.addEventListener("pointercancel",endDrag);
-strip.addEventListener("wheel",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s||s.pi===null)return;e.preventDefault();st.sel=s.pi;const p=st.photos[s.pi];p.zoom=Math.max(1,Math.min(3,p.zoom*(e.deltaY<0?1.06:1/1.06)));drawStrip();if(G)G.retex()},{passive:false});
-function selUI(){const p=st.photos[st.sel],has=!!p;$("#selName").textContent=has?`已選取：${names()[st.sel]}（${p.name}）`:"點選上方照片來調整";["zoom","rot","rep","del"].forEach(id=>$("#"+id).disabled=!has);
+strip.addEventListener("wheel",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s||s.pi===null)return;e.preventDefault();st.sel=s.pi;const p=st.photos[s.pi];p.zoom*=e.deltaY<0?1.06:1/1.06;clampP(p);drawStrip();if(G)G.retex()},{passive:false});
+function selUI(){const p=st.photos[st.sel],has=!!p;$("#selName").textContent=has?`已選取：${names()[st.sel]}（${p.name}）`:"點選上方照片來調整";["zoom","rot","rep","del","nL","nR","nU","nD","nC","fitAll","fitFill"].forEach(id=>$("#"+id).disabled=!has);
  const z=$("#zoom");z.value=has?Math.round(p.zoom*100):100;$("#zoomO").textContent=z.value+"%";paint(z);$("#mvL").disabled=!has||st.sel===0;$("#mvR").disabled=!has||st.sel===3}
 $("#zoom").oninput=e=>{const p=st.photos[st.sel];if(!p)return;p.zoom=e.target.value/100;drawStrip();if(G)G.retex()};
+const edit=f=>{const p=st.photos[st.sel];if(!p)return;f(p);clampP(p);drawStrip();if(G)G.retex()};
+const selSeg=()=>layout().segs.find(s=>s.pi===st.sel);
+$("#nL").onclick=()=>edit(p=>p.ox-=.05);$("#nR").onclick=()=>edit(p=>p.ox+=.05);$("#nU").onclick=()=>edit(p=>p.oy-=.05);$("#nD").onclick=()=>edit(p=>p.oy+=.05);$("#nC").onclick=()=>edit(p=>{p.ox=p.oy=0});
+$("#fitAll").onclick=()=>edit(p=>{const s=selSeg();p.zoom=s?containZoom(p,s.w,st.h*10):1;p.ox=p.oy=0});$("#fitFill").onclick=()=>edit(p=>{p.zoom=1;p.ox=p.oy=0});
 $("#rot").onclick=()=>{const p=st.photos[st.sel];if(!p)return;p.rot=(p.rot+90)%360;p.ox=p.oy=0;drawStrip();if(G)G.retex()};
 const mv=d=>{const i=st.sel,j=i+d;if(j<0||j>3||!st.photos[i])return;[st.photos[i],st.photos[j]]=[st.photos[j],st.photos[i]];st.sel=j;photosChanged()};
 $("#mvL").onclick=()=>mv(-1);$("#mvR").onclick=()=>mv(1);
@@ -397,7 +404,7 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
  function retexNow(){const hm=heightmap();const t=new THREE.DataTexture(hm.data,hm.W,hm.H,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=st.shape==="cyl"?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();t.needsUpdate=true;
   if(tex)tex.dispose();tex=t;shadeMat.uniforms.uTex.value=t;shadeMat.uniforms.uTexel.value.set(1/hm.W,1/hm.H);shadeMat.uniforms.uPxmm.value=hm.pxmm;if(st.step===3)refreshSummary()}
  function geomNow(){const L=layout(),H=L.H,g=new THREE.Group(),mid=T_MAX*.55;
-  if(st.shape==="cyl"){const Rr=st.d*5,rIn=Rr-T_MAX,n=L.segs.length,off=L.segs[0].pi===null?-Math.PI:-Math.PI/n;
+  if(st.shape==="cyl"){const Rr=st.d*5,rIn=Rr-T_MAX,off=-Math.PI/4;
    g.add(new THREE.Mesh(new THREE.CylinderGeometry(rIn+mid,rIn+mid,H,320,1,true,off,Math.PI*2).translate(0,BASE_H+H/2,0),shadeMat));
    g.add(new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,H,160,1,true).translate(0,BASE_H+H/2,0),innerMat));
    g.add(new THREE.Mesh(new THREE.RingGeometry(rIn,rIn+mid,160).rotateX(-Math.PI/2).translate(0,BASE_H+H,0),rimMat));
