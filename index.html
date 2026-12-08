@@ -235,7 +235,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (()=>{
-const T_MIN=0.6,T_MAX=3.0,T_BLANK=1.4,BASE_H=25,MAXW=17,BAND=3;
+let T_MIN=0.6,T_MAX=3.0;/* 賣家版可依線材調整 */
+const T_BLANK=1.4,BASE_H=25,MAXW=17,BAND=3;
 const COLORS=[["暖白","#ffdcb0",[1,.86,.68],"3000K"],["冷白","#e8f0ff",[.9,.95,1],"6000K"]];
 /* 舊設計檔（v1）有 7 種燈色：暖白、自然白、冷白、暖黃、紅、粉、藍 → 對應到現在的暖白(0)/冷白(1) */
 const OLD_COLOR=[0,1,1,0,0,0,1];
@@ -496,14 +497,14 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
    g.add(new THREE.Mesh(new THREE.CylinderGeometry(rIn+mid,rIn+mid,H,320,1,true,off,Math.PI*2).translate(0,BASE_H+H/2,0),shadeMat));
    g.add(new THREE.Mesh(new THREE.CylinderGeometry(rIn,rIn,H,160,1,true).translate(0,BASE_H+H/2,0),innerMat));
    g.add(new THREE.Mesh(new THREE.CircleGeometry(rIn+mid,160).rotateX(-Math.PI/2).translate(0,BASE_H+H,0),topMat));
-   const pr=[[0,0],[Rr-.5,0],[Rr+1,1.5],[Rr+1,BASE_H-1.5],[Rr-.2,BASE_H],[rIn-1,BASE_H],[rIn-1,BASE_H-1],[0,BASE_H-1]].map(([x,y])=>new THREE.Vector2(x,y));
-   g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,160),baseMat));button(g,Rr+1,.45);U.uRef.value=Rr;floorMat.uniforms.uR.value=Rr+1}
+   const pr=[[0,0],[Rr+.5,0],[Rr+2,1.5],[Rr+2,BASE_H-1.5],[Rr+.8,BASE_H],[rIn-1,BASE_H],[rIn-1,BASE_H-1],[0,BASE_H-1]].map(([x,y])=>new THREE.Vector2(x,y));
+   g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,160),baseMat));button(g,Rr+2,.45);U.uRef.value=Rr;floorMat.uniforms.uR.value=Rr+2}
   else{const W=st.w*10,D=st.dp*10;[[0,W,D/2],[Math.PI/2,D,W/2],[Math.PI,W,D/2],[-Math.PI/2,D,W/2]].forEach(([ry,len,half],k)=>{const x0=L.fx[k],fw=L.fx[k+1]-x0,pg=new THREE.PlaneGeometry(len,H,1,1),uv=pg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(x0+uv.getX(i)*fw)/L.total);
     pg.translate(0,0,half-T_MAX+mid).rotateY(ry).translate(0,BASE_H+H/2,0);g.add(new THREE.Mesh(pg,shadeMat))});
    g.add(new THREE.Mesh(new THREE.BoxGeometry(W-2*T_MAX,H,D-2*T_MAX).translate(0,BASE_H+H/2,0),[innerMat,innerMat,hidden,hidden,innerMat,innerMat]));
    const sh=new THREE.Shape();sh.moveTo(-W/2,-D/2);sh.lineTo(W/2,-D/2);sh.lineTo(W/2,D/2);sh.lineTo(-W/2,D/2);const ho=new THREE.Path(),a=W/2-T_MAX,b=D/2-T_MAX;ho.moveTo(-a,-b);ho.lineTo(-a,b);ho.lineTo(a,b);ho.lineTo(a,-b);sh.holes.push(ho);
    g.add(new THREE.Mesh(new THREE.PlaneGeometry(W-2*(T_MAX-mid),D-2*(T_MAX-mid)).rotateX(-Math.PI/2).translate(0,BASE_H+H,0),topMat));
-   g.add(new THREE.Mesh(new THREE.BoxGeometry(W+2,BASE_H,D+2).translate(0,BASE_H/2,0),baseMat));button(g,D/2+1,0);U.uRef.value=Math.min(W,D)/2;floorMat.uniforms.uR.value=Math.max(W,D)/2+1}
+   g.add(new THREE.Mesh(new THREE.BoxGeometry(W+4,BASE_H,D+4).translate(0,BASE_H/2,0),baseMat));button(g,D/2+2,0);U.uRef.value=Math.min(W,D)/2;floorMat.uniforms.uR.value=Math.max(W,D)/2+2}
   U.uLamp.value.set(0,BASE_H+H*.3,0);scene.remove(grp);grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});grp=g;scene.add(grp)}
  let tA=0,tB=0,needFit=true,needReset=true;
  function fitView(reset){const H=st.h*10,Wd=st.shape==="cyl"?st.d*10:Math.hypot(st.w,st.dp)*10,ty=BASE_H*.5+H*.5,dist=Math.max(Wd*1.25/Math.min(1,cam.aspect||1),H+BASE_H)*2.7;ctl.target.set(0,ty,0);
@@ -533,7 +534,8 @@ $("#lamp").onclick=toggleLamp;
 /* ---------- boot ---------- */
 renderSize();renderThumbs();go(0);init3D();setColor();
 loadSamples().then(s=>{SAMPLES=s;if(!restored&&!st.photos.some(Boolean)){st.photos=[0,1,2,3].map(i=>s[i]?{...s[i]}:null).concat([null]);photosChanged()}});
-window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},geo:{heightmap,topmap,layout,topDims,T_MIN,T_MAX,T_BLANK,BAND,BASE_H}};
+window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},geo:{heightmap,topmap,layout,topDims,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
+ setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()}};
 })();
 </script>
 </body>
