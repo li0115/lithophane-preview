@@ -69,11 +69,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .draw{display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;min-height:360px;padding:12px}
 .draw svg{width:100%;height:340px}
 .draw p{margin:6px 0 0;color:var(--mute);font-size:14px;text-align:center}
-.drop{border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:16px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px 16px;text-align:center;cursor:pointer;width:100%}
-.drop.over{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,var(--bg))}
-.drop svg{width:40px;height:40px}
-.drop b{font-size:17px}
-.drop span{color:var(--mute);font-size:14px}
+.card.over{outline:2px dashed var(--ink);outline-offset:-6px}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .tw{display:flex;flex-direction:column;gap:6px;position:relative}
 .tw small{text-align:center;color:var(--mute);font-size:13px}
@@ -164,9 +160,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
   </section>
 
   <section class="step" id="p1">
-    <div class="head"><h1>上傳你的照片</h1><p>最多 4 張。清楚、明暗分明的照片做出來最漂亮。</p></div>
+    <div class="head"><h1>上傳你的照片</h1><p>點下面的格子選照片，最多 4 張。清楚、明暗分明的照片做出來最漂亮。</p></div>
     <div class="card">
-      <button class="drop" id="drop"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="8" width="30" height="24" rx="3"/><path d="M5 26l8-7 7 6 5-4 10 8"/><circle cx="27" cy="15" r="3"/></svg><b>拖曳照片到這裡，或點擊選擇</b><span>JPG、PNG、WebP · iPhone 的 HEIC 請先轉成 JPG</span></button>
       <input type="file" id="fileMany" accept="image/*" multiple hidden>
       <input type="file" id="fileOne" accept="image/*" hidden>
       <div class="thumbs" id="thumbs"></div>
@@ -184,9 +179,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
       <div class="selbar">
         <div><h3 id="selName">未選取照片</h3>
           <div class="rng"><label for="zoom">縮放</label><input type="range" id="zoom" min="30" max="400" value="100"><output id="zoomO">100%</output></div>
-          <div class="row" style="margin-top:6px"><button class="btn2" id="nL" aria-label="照片左移">← 左移</button><button class="btn2" id="nR" aria-label="照片右移">右移 →</button><button class="btn2" id="nU" aria-label="照片上移">↑ 上移</button><button class="btn2" id="nD" aria-label="照片下移">↓ 下移</button><button class="btn2" id="nC">置中</button></div>
-          <div class="row" style="margin-top:8px"><button class="btn2" id="fitAll">完整顯示</button><button class="btn2" id="fitFill">填滿此面</button><button class="btn2" id="rot">旋轉 90°</button></div>
-          <div class="row" style="margin-top:8px" id="spanRow" role="group" aria-label="橫跨面數"><span style="font-size:14px;color:var(--mute)">橫跨</span><button class="chip" data-span="1">1 面</button><button class="chip" data-span="2">2 面</button><button class="chip" data-span="3">3 面</button><button class="chip" data-span="4">4 面</button></div>
+          <div class="row" style="margin-top:6px"><button class="btn2" id="nC">置中</button><button class="btn2" id="fitAll">完整顯示</button><button class="btn2" id="fitFill">填滿此面</button><button class="btn2" id="rot">旋轉 90°</button></div>
+                    <div class="row" style="margin-top:8px" id="spanRow" role="group" aria-label="橫跨面數"><span style="font-size:14px;color:var(--mute)">橫跨</span><button class="chip" data-span="1">1 面</button><button class="chip" data-span="2">2 面</button><button class="chip" data-span="3">3 面</button><button class="chip" data-span="4">4 面</button></div>
           <div class="row" style="margin-top:8px"><button class="btn2" id="mvL">與前一面交換</button><button class="btn2" id="mvR">與後一面交換</button><button class="btn2" id="rep">更換</button><button class="btn2" id="del">移除</button></div>
         </div>
         <div><h3>明暗微調</h3>
@@ -287,11 +281,10 @@ async function addFiles(files,slot){const m=$("#upMsg");m.className="msg";m.text
 function photosChanged(){renderThumbs();drawStrip();if(G)G.rebuild(false);if(st.step===3)refreshSummary()}
 function renderThumbs(){normSpans();const nm=names();$("#thumbs").innerHTML=st.photos.map((p,i)=>!p&&coveredBy(i)>=0?`<div class="tw"><button class="th" disabled>由${nm[coveredBy(i)]}橫跨</button><small>${nm[i]}</small></div>`:`<div class="tw"><button class="th" data-i="${i}" aria-label="${nm[i]}：選擇照片">${p?`<img alt="" src="${p.thumb}">${p.sample?'<span class="tag">示範</span>':""}`:"＋ 加照片"}</button>${p?`<button class="rm" data-rm="${i}" aria-label="移除${nm[i]}">×</button>`:""}<small>${nm[i]}</small></div>`).join("");
  const n=st.photos.filter(Boolean).length,ns=st.photos.filter(p=>p&&p.sample).length,m=$("#upMsg");m.className="msg"+(n&&!ns?" ok":"");m.textContent=n?`已放入 ${n} / 4 張${ns?`，其中 ${ns} 張是示範照片，點格子換成你的照片`:""}。`:"還沒有照片：燈罩會是素面。"}
-$("#drop").onclick=()=>$("#fileMany").click();
 $("#fileMany").onchange=e=>{addFiles([...e.target.files],null);e.target.value=""};
 $("#fileOne").onchange=e=>{if(e.target.files.length)addFiles([e.target.files[0]],pickSlot);e.target.value=""};
 $("#thumbs").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){st.photos[+r.dataset.rm]=null;photosChanged();return}const t=e.target.closest(".th");if(t){pickSlot=+t.dataset.i;$("#fileOne").click()}};
-const dz=$("#drop");["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));
+const dz=$("#p1 .card");["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add("over")}));["dragleave","drop"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove("over")}));
 dz.addEventListener("drop",e=>addFiles([...e.dataTransfer.files],null));
 $("#useSamples").onclick=()=>{st.photos=st.photos.map((p,i)=>p&&!p.sample?p:(SAMPLES[i]?{...SAMPLES[i],rot:0,span:1}:p));photosChanged()};
 $("#clearAll").onclick=()=>{st.photos=[null,null,null,null];photosChanged()};
@@ -331,12 +324,12 @@ strip.addEventListener("pointerdown",e=>{const r=strip.getBoundingClientRect(),s
 strip.addEventListener("pointermove",e=>{if(!drag)return;const p=drag.p;p.ox=drag.ox+(e.clientX-drag.x)/drag.sw;p.oy=drag.oy+(e.clientY-drag.y)/drag.sh;clampP(p);drawStrip();if(G)G.retex()});
 const endDrag=()=>{drag=null;strip.classList.remove("drag")};strip.addEventListener("pointerup",endDrag);strip.addEventListener("pointercancel",endDrag);
 strip.addEventListener("wheel",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s||s.pi===null)return;e.preventDefault();st.sel=s.pi;const p=st.photos[s.pi];p.zoom*=e.deltaY<0?1.06:1/1.06;clampP(p);drawStrip();if(G)G.retex()},{passive:false});
-function selUI(){const p=st.photos[st.sel],has=!!p;$("#selName").textContent=has?`已選取：${names()[st.sel]}（${p.name}）`:"點選上方照片來調整";["zoom","rot","rep","del","nL","nR","nU","nD","nC","fitAll","fitFill"].forEach(id=>$("#"+id).disabled=!has);
+function selUI(){const p=st.photos[st.sel],has=!!p;$("#selName").textContent=has?`已選取：${names()[st.sel]}（${p.name}）`:"點選上方照片來調整";["zoom","rot","rep","del","nC","fitAll","fitFill"].forEach(id=>$("#"+id).disabled=!has);
  const z=$("#zoom");z.value=has?Math.round(p.zoom*100):100;$("#zoomO").textContent=z.value+"%";paint(z);$$("#spanRow [data-span]").forEach(b=>{const n=+b.dataset.span;b.disabled=!has||st.sel+n>4;b.setAttribute("aria-pressed",has&&(p.span||1)===n)});$("#mvL").disabled=!has||st.sel===0;$("#mvR").disabled=!has||st.sel===3}
 $("#zoom").oninput=e=>{const p=st.photos[st.sel];if(!p)return;p.zoom=e.target.value/100;drawStrip();if(G)G.retex()};
 const edit=f=>{const p=st.photos[st.sel];if(!p)return;f(p);clampP(p);drawStrip();if(G)G.retex()};
 const selSeg=()=>layout().segs.find(s=>s.pi===st.sel);
-$("#nL").onclick=()=>edit(p=>p.ox-=.05);$("#nR").onclick=()=>edit(p=>p.ox+=.05);$("#nU").onclick=()=>edit(p=>p.oy-=.05);$("#nD").onclick=()=>edit(p=>p.oy+=.05);$("#nC").onclick=()=>edit(p=>{p.ox=p.oy=0});
+$("#nC").onclick=()=>edit(p=>{p.ox=p.oy=0});
 $("#fitAll").onclick=()=>edit(p=>{const s=selSeg();p.zoom=s?containZoom(p,s.w,st.h*10):1;p.ox=p.oy=0});$("#fitFill").onclick=()=>edit(p=>{p.zoom=1;p.ox=p.oy=0});
 $("#rot").onclick=()=>{const p=st.photos[st.sel];if(!p)return;p.rot=(p.rot+90)%360;p.ox=p.oy=0;drawStrip();if(G)G.retex()};
 $("#spanRow").onclick=e=>{const b=e.target.closest("[data-span]");if(!b||b.disabled)return;const k=st.sel,p=st.photos[k];if(!p)return;const n=+b.dataset.span;if(k+n>4)return;
