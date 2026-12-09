@@ -330,16 +330,49 @@ $("#bases").innerHTML=BASES.map(([n,hex],i)=>`<button class="bs" data-b="${i}" a
 $("#bases").onclick=e=>{const b=e.target.closest(".bs");if(!b)return;st.base=+b.dataset.b;$$("#bases .bs").forEach(x=>x.setAttribute("aria-pressed",x===b));drawDim();if(G)G.setBase()};
 $("#lights").innerHTML=COLORS.map(([n,hex,,k],i)=>`<button class="bs" data-c="${i}" aria-pressed="${i===st.color}"><i style="background:${hex}"></i>${n}<small style="color:var(--mute);font-weight:400">${k}</small></button>`).join("");
 $("#lights").onclick=e=>{const b=e.target.closest(".bs");if(!b)return;st.color=+b.dataset.c;setColor()};
-function drawDim(){const s=$("#dim"),box=st.shape==="box",Wc=box?st.w:st.d,Hc=st.h,sc=230/MAXW,w=Wc*sc,h=Hc*sc,bh=BASE_H/10*sc,cx=210,by=300,top=by-bh-h,ry=w*.16,bc=BASES[st.base][1];
- const body=box?`<path d="M${cx-w/2} ${top}h${w}v${h}h-${w}z" fill="url(#gl)" stroke="currentColor" stroke-width="1.4"/><path d="M${cx+w/2} ${top}l${w*.18} -${w*.12}v${h}l-${w*.18} ${w*.12}z" fill="url(#gl)" opacity=".7" stroke="currentColor" stroke-width="1.4"/><path d="M${cx-w/2} ${top}l${w*.18} -${w*.12}h${w}l-${w*.18} ${w*.12}z" fill="url(#gl)" stroke="currentColor" stroke-width="1.4"/>`
- :`<path d="M${cx-w/2} ${top}v${h}a${w/2} ${ry} 0 0 0 ${w} 0v-${h}" fill="url(#gl)" stroke="currentColor" stroke-width="1.4"/><ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="${ry}" fill="url(#gl)" stroke="currentColor" stroke-width="1.4"/>`;
- s.innerHTML=`<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ffe6c4"/><stop offset=".5" stop-color="#fff7ea"/><stop offset="1" stop-color="#f0d2a8"/></linearGradient><marker id="ar" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L7 4L0 7z" fill="currentColor"/></marker></defs>
- <rect x="${cx-w/2-2}" y="${by-bh}" width="${w+4}" height="${bh}" rx="3" fill="${bc}" stroke="currentColor" stroke-width="1.2"/><circle cx="${cx+w*.22}" cy="${by-bh/2}" r="${Math.max(3,bh*.22)}" fill="#c9c9cc" stroke="currentColor" stroke-width="1"/>${body}
- <g stroke="currentColor" stroke-width="1" fill="none" opacity=".75"><path d="M${cx-w/2} ${by+14}H${cx+w/2}" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M${cx-w/2} ${by+6}v16M${cx+w/2} ${by+6}v16"/>
- <path d="M${cx-w/2-28} ${top}V${by-bh}" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M${cx-w/2-36} ${top}h20M${cx-w/2-36} ${by-bh}h20"/></g>
- <text x="${cx}" y="${by+34}" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">${box?"寬":"直徑"} ${Wc} cm</text>
- <text x="${cx-w/2-40}" y="${top+h/2}" text-anchor="end" dominant-baseline="middle" font-size="14" font-weight="600" fill="currentColor">${Hc} cm</text>`;
- $("#dimTxt").textContent=`燈罩 ${sizeTxt()}，含底座總高約 ${(st.h+BASE_H/10).toFixed(1)} cm。底座高 ${BASE_H/10} cm，側面有按壓開關。`}
+function drawDim(){const s=$("#dim"),box=st.shape==="box",Wc=box?st.w:st.d,Dc=box?st.dp:st.d,Hc=st.h,gap=box?64:34,
+ K=Math.min(15,282/(Hc+BASE_H/10+(box?Dc*.26:Wc*.15)),(400-gap)/(Wc+.8+(box?Dc*.42:0)+7)),w=Wc*K,h=Hc*K,bh=BASE_H/10*K,bo=.4*K,
+ ox=box?Dc*K*.42:0,oy=box?Dc*K*.26:0,ry=box?0:w*.15,lc=COLORS[st.color][1],bc=BASES[st.base][1],dark=st.base===1,
+ hx=c=>c.match(/\w\w/g).map(v=>parseInt(v,16)),mix=(a,b,t)=>"#"+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t).toString(16).padStart(2,"0")).join(""),
+ PW=7*K,PH=15*K,lampW=w+2*bo+ox,tot=58+lampW+gap+PW,x0=(480-tot)/2+58,L=x0+bo,R=L+w,cx=L+w/2,by=298,bt=by-bh,top=bt-h,ph=R+bo+ox+gap,
+ edge=mix(lc,"#000000",.13),mid=mix(lc,"#ffffff",.75),ink=mix(lc,"#3a2410",.62),f=n=>+n.toFixed(1);
+ // 正面輪廓（圓筒＝側面加下緣弧線；長方體＝正面矩形）
+ const face=box?`M${L} ${top}H${R}V${bt}H${L}Z`:`M${L} ${top}V${bt}A${w/2} ${ry} 0 0 0 ${R} ${bt}V${top}A${w/2} ${ry} 0 0 1 ${L} ${top}Z`;
+ // 照片示意：月亮和山丘，越暗代表越厚
+ const sc=`<g clip-path="url(#fc)" fill="${ink}"><circle cx="${f(L+w*.7)}" cy="${f(top+h*.3)}" r="${f(Math.min(w,h)*.11)}" opacity=".18"/>
+  <path d="M${L-2} ${f(bt-h*.28)}C${f(L+w*.18)} ${f(bt-h*.5)} ${f(L+w*.34)} ${f(bt-h*.52)} ${f(L+w*.52)} ${f(bt-h*.34)}S${f(L+w*.85)} ${f(bt-h*.44)} ${R+2} ${f(bt-h*.3)}V${bt+ry+2}H${L-2}Z" opacity=".2"/>
+  <path d="M${L-2} ${f(bt-h*.12)}C${f(L+w*.3)} ${f(bt-h*.26)} ${f(L+w*.6)} ${f(bt-h*.08)} ${R+2} ${f(bt-h*.2)}V${bt+ry+2}H${L-2}Z" opacity=".26"/></g>`;
+ const strk=`stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"`;
+ let base,shade;
+ if(box){const bL=L-bo,bR=R+bo,o=`l${f(ox)} -${f(oy)}`;
+  base=`<path d="M${bR} ${bt}${o}v${bh}l-${f(ox)} ${f(oy)}z" fill="${mix(bc,dark?"#ffffff":"#000000",.16)}" ${strk}/><path d="M${bL} ${bt}H${bR}V${by}H${bL}Z" fill="${bc}" ${strk}/>`;
+  shade=`<path d="M${R} ${top}${o}v${h}l-${f(ox)} ${f(oy)}z" fill="url(#gs)" ${strk}/><path d="M${L} ${top}${o}H${f(R+ox)}l-${f(ox)} ${f(oy)}z" fill="${mid}" ${strk}/><path d="${face}" fill="url(#gf)" ${strk}/>${sc}`}
+ else{const br=w/2+bo,bry=br*.15;
+  base=`<path d="M${cx-br} ${bt}V${by}A${br} ${f(bry)} 0 0 0 ${cx+br} ${by}V${bt}A${br} ${f(bry)} 0 0 1 ${cx-br} ${bt}Z" fill="${bc}" ${strk}/><ellipse cx="${cx}" cy="${bt}" rx="${br}" ry="${f(bry)}" fill="${mix(bc,dark?"#ffffff":"#000000",.1)}" ${strk}/>`;
+  shade=`<path d="${face}" fill="url(#gf)" ${strk}/>${sc}<ellipse cx="${cx}" cy="${top}" rx="${w/2}" ry="${f(ry)}" fill="${mid}" ${strk}/>`}
+ const btn=`<circle cx="${f(cx+w*.24)}" cy="${f(by-bh/2+(box?0:ry*.55))}" r="5" fill="${dark?"#5a5a5e":"#d4d4d6"}" stroke="currentColor" stroke-width="1"/>`;
+ const H1=top-(box?oy:ry),Ltx=L-bo-14,Ltt=L-bo-40;
+ s.setAttribute("viewBox","0 0 480 340");
+ s.innerHTML=`<defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="${edge}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${mix(edge,"#000000",.06)}"/></linearGradient>
+  <linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="${mix(edge,"#000000",.04)}"/><stop offset="1" stop-color="${mix(edge,"#000000",.14)}"/></linearGradient>
+  <radialGradient id="gw"><stop offset="0" stop-color="${lc}" stop-opacity="1"/><stop offset=".5" stop-color="${lc}" stop-opacity=".4"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></radialGradient>
+  <clipPath id="fc"><path d="${face}"/></clipPath>
+  <marker id="ar" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L7 4L0 7z" fill="currentColor"/></marker></defs>
+ <ellipse cx="${f(cx+ox/2)}" cy="${f(top+h*.45)}" rx="${f(w*.75+ox/2+45)}" ry="${f(h*.62+45)}" fill="url(#gw)"/>
+ <ellipse cx="${f(cx+ox/2)}" cy="${by+3}" rx="${f(w/2+bo+ox/2+10)}" ry="6" fill="currentColor" opacity=".08"/>
+ ${base}${btn}${shade}
+ <g stroke="currentColor" stroke-width="1" fill="none" opacity=".75">
+  <path d="M${L} ${by+16}H${R}" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M${L} ${bt+8}V${by+22}M${R} ${bt+8}V${by+22}" opacity=".5"/>
+  <path d="M${Ltx} ${top}V${bt}" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M${Ltx-6} ${top}H${L-4}M${Ltx-6} ${bt}H${L-bo-2}" opacity=".5"/>
+  <path d="M${Ltt} ${f(H1)}V${by}" stroke-dasharray="3 3" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M${Ltt-6} ${f(H1)}H${cx}M${Ltt-6} ${by}H${L-bo-2}" opacity=".35" stroke-dasharray="2 3"/>
+  ${box?`<path d="M${R+bo+6} ${by+6}l${f(ox)} -${f(oy)}" marker-start="url(#ar)" marker-end="url(#ar)"/>`:""}</g>
+ <text x="${cx}" y="${by+36}" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">${box?"寬":"直徑"} ${Wc} cm</text>
+ ${box?`<text x="${f(R+bo+14+ox/2)}" y="${f(by+14-oy/2)}" font-size="13" font-weight="600" fill="currentColor">深 ${Dc} cm</text>`:""}
+ <text x="${Ltx-10}" y="${f(top+h/2)}" text-anchor="end" dominant-baseline="middle" font-size="14" font-weight="600" fill="currentColor" transform="rotate(-90 ${Ltx-10} ${f(top+h/2)})" style="text-anchor:middle">${Hc} cm</text>
+ <text x="${Ltt-10}" y="${f((H1+by)/2)}" dominant-baseline="middle" font-size="12" fill="currentColor" opacity=".7" transform="rotate(-90 ${Ltt-10} ${f((H1+by)/2)})" text-anchor="middle">總高 ${(st.h+BASE_H/10).toFixed(1)}</text>
+ <g opacity=".55"><rect x="${ph}" y="${by-PH}" width="${PW}" height="${PH}" rx="10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 3"/><rect x="${ph+PW/2-10}" y="${by-PH+7}" width="20" height="4" rx="2" fill="currentColor" opacity=".5"/>
+  <text x="${ph+PW/2}" y="${by-PH/2}" text-anchor="middle" font-size="12" fill="currentColor">手機</text><text x="${ph+PW/2}" y="${by-PH/2+16}" text-anchor="middle" font-size="11" fill="currentColor">約 15 cm</text></g>`;
+ $("#dimTxt").textContent=`燈罩 ${sizeTxt()}，含底座總高約 ${(st.h+BASE_H/10).toFixed(1)} cm。底座高 ${BASE_H/10} cm，側面有按壓開關。右邊虛線是一般手機的大小，方便比較。`}
 
 /* ---------- step 2: photos ---------- */
 function mkPhoto(img,name,sample){const tk=Math.min(1,360/Math.max(img.width,img.height));const t=mk(Math.round(img.width*tk),Math.round(img.height*tk),g=>g.drawImage(img,0,0,img.width*tk,img.height*tk));return{img,thumb:t.toDataURL("image/jpeg",.85),name,sample,zoom:1,ox:0,oy:0,rot:0,span:1}}
@@ -597,7 +630,7 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
  G=api;api.rebuild(true)}
 $("#cols").innerHTML=COLORS.map(([n,hex,,k],i)=>`<button style="background:${hex}" data-c="${i}" title="${n} ${k}" aria-pressed="${i===st.color}">${n}</button>`).join("");
 $("#cols").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.color=+b.dataset.c;setColor();if(!st.on)toggleLamp()};
-function setColor(){const c=COLORS[st.color];if(G)G.U.uColor.value.set(...c[2]);$("#stage").style.setProperty("--lampc",c[1]);
+function setColor(){const c=COLORS[st.color];drawDim();if(G)G.U.uColor.value.set(...c[2]);$("#stage").style.setProperty("--lampc",c[1]);
  $$("#cols button,#lights .bs").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.c===st.color));if(st.step===3)refreshSummary()}
 function toggleLamp(){st.on=!st.on;$("#lamp").setAttribute("aria-pressed",st.on);$("#lampTxt").textContent=st.on?"燈光：開":"燈光：關"}
 $("#lamp").onclick=toggleLamp;
@@ -679,6 +712,5 @@ window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code()
  setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()}};
 })();
 </script>
-
 </body>
 </html>
