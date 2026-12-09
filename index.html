@@ -137,6 +137,46 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
 @media(max-width:900px){.two,.view,.selbar{grid-template-columns:minmax(0,1fr)}.draw{min-height:0}.draw svg{height:260px}#stage{height:62svh;min-height:360px}}
 @media(max-width:600px){.st span{display:none}.st[aria-current=step] span{display:inline}.bar{width:14px;margin:0 4px}.thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}.hint{display:none}.foot .note{display:none}.top small{display:none}}
 @media(prefers-reduced-motion:reduce){.sw i,.sw i::after{transition:none}}
+/* ---------- phone: fixed toolbar at the bottom, controls slide up from it; one face at a time ---------- */
+#dock,#focus,.mOnly{display:none}
+body.m .mOnly{display:inline-flex}
+body.m .foot,body.m #rep{display:none}
+body.m main{padding-bottom:calc(var(--dockh,72px) + 14px)}
+body.m #dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
+#sheet{display:none;max-height:min(44svh,380px);overflow:auto;overscroll-behavior:contain;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+#dock[data-open] #sheet{display:block}
+.shh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);padding:6px 0 4px}
+#sheetX{min-height:34px}
+.pane .btn2{min-height:38px;padding:0 12px;font-size:13px}
+.pane[data-k=shape] .lab,.pane[data-k=size] .lab{display:none}
+body.sheet #fOverview{display:none}
+.shh b{font-size:15px}
+.pane{display:none}
+.pane.on{display:block}
+.pane .grp{margin-bottom:16px}
+.pane>.row,.pane>.tool,.pane>div{margin-top:0;margin-bottom:10px}
+.pane .tool{justify-content:flex-start}
+#dockbar{display:flex;align-items:center;gap:6px;padding:8px 10px}
+#dtools{flex:1;display:flex;gap:2px}
+.dt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:12px;cursor:pointer}
+.dt svg{width:22px;height:22px}
+.dt[aria-expanded=true]{background:var(--panel);color:var(--ink);font-weight:600}
+#dPrev{flex:none;width:46px;padding:0;justify-content:center;font-size:20px}
+#dNext{flex:none;padding:0 16px;min-height:46px}
+body.m.fill,html:has(body.m.fill){overflow:hidden;overscroll-behavior:none}
+body.m.fill .head,body.m.fill footer{display:none}
+body.m.s0 #p0 .card{display:none}
+body.m.s0 #p0 .draw{position:fixed;left:12px;right:12px;top:var(--topoff,110px);bottom:calc(var(--dockh,72px) + 10px);min-height:0;z-index:1}
+body.m.s0 #p0 .draw svg{flex:1 1 0;height:auto;min-height:0}
+body.m.s2 #p2>.card{display:none}
+body.m.s2 #focus{display:flex;flex-direction:column;gap:6px;position:fixed;left:0;right:0;top:var(--topoff,110px);bottom:var(--dockh,72px);z-index:1;padding:2px 12px 8px}
+#fOverview .stripbox{padding:6px;border-radius:10px}
+#fStage{flex:1;min-height:0;position:relative;border-radius:14px;overflow:hidden;background:#26262a}
+#fcv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#fNav{display:flex;align-items:center;gap:8px}
+#fNav button{flex:none}
+#fLab{flex:1;text-align:center;font-size:14px;font-weight:600;line-height:1.3}
+#fLab small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -152,18 +192,18 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
 </nav>
 <main>
   <section class="step" id="p0">
-    <div class="head"><h1>選擇燈罩款式與尺寸</h1><p>圓筒直徑 9–17 cm，長方體寬、深 8–17 cm（底座要放得下 3 顆 AA 電池）。燈罩厚度依照片明暗在 0.6–3.0 mm 之間變化。</p></div>
+    <div class="head"><h1>選擇燈罩款式與尺寸</h1><p>圓筒直徑 9–17 cm，長方體寬、深 8–17 cm（底座要放得下 2 顆 AA 電池）。燈罩厚度依照片明暗在 0.6–3.0 mm 之間變化。</p></div>
     <div class="two">
       <div class="draw"><svg id="dim" viewBox="0 0 400 340" aria-label="尺寸示意圖"></svg><p id="dimTxt"></p></div>
       <div class="card">
-        <div class="grp"><p class="lab">形狀</p>
+        <div class="grp" id="gShape"><p class="lab">形狀</p>
           <div class="shapes">
             <button class="opt" data-shape="cyl" aria-pressed="true"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="28" cy="12" rx="17" ry="5"/><path d="M11 12v28c0 2.8 7.6 5 17 5s17-2.2 17-5V12"/><path d="M9 45h38v5H9z" fill="currentColor" opacity=".18"/></svg>圓筒<small>照片環繞一圈</small></button>
             <button class="opt" data-shape="box" aria-pressed="false"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 13l16-5 20 4v31l-20 5-16-5z"/><path d="M10 13l16 5 20-6M26 18v30"/><path d="M8 46l18 6 22-6v3l-22 6-18-6z" fill="currentColor" opacity=".18"/></svg>長方體<small>四面各一張</small></button>
           </div><p class="msg" style="margin:10px 0 0">兩種款式頂部都會封起來，頂部也可以放一張照片。</p></div>
-        <div class="grp"><p class="lab">尺寸 <span>單位 cm</span></p><div class="chips" id="presets"></div><div id="ranges"></div></div>
-        <div class="grp"><p class="lab">底座顏色</p><div class="bases" id="bases"></div></div>
-        <div class="grp" style="margin:0"><p class="lab">燈光顏色 <span>一盞燈一種光色</span></p><div class="bases" id="lights"></div><p class="msg" style="margin:10px 0 0">底座裡裝 3 顆 AA 電池，側面按一下開燈、再按一下關燈。</p></div>
+        <div class="grp" id="gSize"><p class="lab">尺寸 <span>單位 cm</span></p><div class="chips" id="presets"></div><div id="ranges"></div></div>
+        <div class="grp" id="gBase"><p class="lab">底座顏色</p><div class="bases" id="bases"></div></div>
+        <div class="grp" id="gLight" style="margin:0"><p class="lab">燈光顏色 <span>一盞燈一種光色</span></p><div class="bases" id="lights"></div><p class="msg" style="margin:10px 0 0">底座裡裝 2 顆 AA 電池，側面按一下開燈、再按一下關燈。</p></div>
       </div>
     </div>
   </section>
@@ -182,23 +222,28 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
   <section class="step" id="p2">
     <div class="head"><h1>排列與裁切</h1><p>這是燈罩展開後的樣子，每一格就是實際的一面。拖曳照片可以上下左右移動，滾輪或滑桿可以放大縮小；寬照片可以設定橫跨 2 面以上。</p></div>
     <div class="card">
-      <div class="tool"><button class="btn2" id="autoArr">重設全部裁切</button><button class="btn2" id="morePh">＋ 加照片</button><button class="btn2" id="toPreview">看 3D 預覽</button></div>
+      <div class="tool" id="toolRow"><button class="btn2" id="autoArr">重設全部裁切</button><button class="btn2" id="morePh">＋ 加照片</button><button class="btn2" id="toPreview">看 3D 預覽</button></div>
       <div class="stripbox" id="stripbox"><canvas id="strip"></canvas></div>
       <p class="cap" id="stripCap"></p>
       <div class="topwrap"><div class="topbox"><canvas id="topc" aria-label="頂部照片"></canvas></div><div><h3 style="font-size:15px;margin:0 0 4px">頂部</h3><p class="cap" id="topCap" style="text-align:left;margin:0 0 10px"></p><button class="btn2" id="topPick">選擇頂部照片</button></div></div>
       <div class="selbar">
         <div><h3 id="selName">未選取照片</h3>
-          <div class="rng"><label for="zoom">縮放</label><input type="range" id="zoom" min="30" max="400" value="100"><output id="zoomO">100%</output></div>
-          <div class="row" style="margin-top:6px"><button class="btn2" id="nC">置中</button><button class="btn2" id="fitAll">完整顯示</button><button class="btn2" id="fitFill">填滿此面</button><button class="btn2" id="rot">旋轉 90°</button></div>
+          <div class="rng" id="zoomRow"><label for="zoom">縮放</label><input type="range" id="zoom" min="30" max="400" value="100"><output id="zoomO">100%</output></div>
+          <div class="row" id="fitRow" style="margin-top:6px"><button class="btn2" id="nC">置中</button><button class="btn2" id="fitAll">完整顯示</button><button class="btn2" id="fitFill">填滿此面</button><button class="btn2" id="rot">旋轉 90°</button></div>
                     <div class="row" style="margin-top:8px" id="spanRow" role="group" aria-label="橫跨面數"><span style="font-size:14px;color:var(--mute)">橫跨</span><button class="chip" data-span="1">1 面</button><button class="chip" data-span="2">2 面</button><button class="chip" data-span="3">3 面</button><button class="chip" data-span="4">4 面</button></div>
-          <div class="row" style="margin-top:8px"><button class="btn2" id="mvL">與前一面交換</button><button class="btn2" id="mvR">與後一面交換</button><button class="btn2" id="rep">更換</button><button class="btn2" id="del">移除</button></div>
+          <div class="row" id="editRow" style="margin-top:8px"><button class="btn2 mOnly" id="fPick">選擇／更換照片</button><button class="btn2" id="mvL">與前一面交換</button><button class="btn2" id="mvR">與後一面交換</button><button class="btn2" id="rep">更換</button><button class="btn2" id="del">移除</button></div>
         </div>
-        <div><h3>明暗微調</h3>
+        <div id="toneBox"><h3>明暗微調</h3>
           <div class="rng"><label for="bri">亮度</label><input type="range" id="bri" min="-30" max="30" value="0"><output id="briO">0</output></div>
           <div class="rng"><label for="con">對比</label><input type="range" id="con" min="60" max="160" value="100"><output id="conO">100%</output></div>
         </div>
       </div>
       <p class="msg" id="arrMsg"></p>
+    </div>
+    <div id="focus" aria-label="逐面調整">
+      <div id="fOverview"></div>
+      <div id="fStage"><canvas id="fcv" aria-label="目前這一面的照片，拖曳移動、雙指縮放"></canvas></div>
+      <div id="fNav"><button class="btn2" id="fPrev">‹ 上一面</button><p id="fLab" style="margin:0"></p><button class="btn" id="fNext">下一面 ›</button></div>
     </div>
   </section>
 
@@ -230,6 +275,14 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px max(4vw,16p
 
   <div class="foot"><button class="btn2" id="prev">‹ 上一步</button><span class="note" id="footNote"></span><button class="btn" id="next">下一步 ›</button></div>
 </main>
+<div id="dock">
+  <div id="sheet" role="region" aria-label="操作區">
+    <div class="shh"><b id="shT"></b><button class="btn2" id="sheetX">收起 ⌄</button></div>
+    <div class="pane" data-k="shape"></div><div class="pane" data-k="size"></div><div class="pane" data-k="color"></div>
+    <div class="pane" data-k="photo"></div><div class="pane" data-k="zoom"></div><div class="pane" data-k="span"></div><div class="pane" data-k="tone"></div>
+  </div>
+  <div id="dockbar"><button class="btn2" id="dPrev" aria-label="上一步">‹</button><div id="dtools"></div><button class="btn" id="dNext">下一步 ›</button></div>
+</div>
 <footer>預覽為電腦模擬，實際成品的明暗會依照片、材料與燈源略有差異。</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -240,7 +293,7 @@ const T_BLANK=1.4,BASE_H=25,MAXW=17,BAND=3;
 const COLORS=[["暖白","#ffdcb0",[1,.86,.68],"3000K"],["冷白","#e8f0ff",[.9,.95,1],"6000K"]];
 /* 舊設計檔（v1）有 7 種燈色：暖白、自然白、冷白、暖黃、紅、粉、藍 → 對應到現在的暖白(0)/冷白(1) */
 const OLD_COLOR=[0,1,1,0,0,0,1];
-const MINS={d:9,w:8,dp:8,h:6};/* 底座要放 3 顆 AA 電池盒（約 58×47 mm）和側面開關 */
+const MINS={d:9,w:8,dp:8,h:6};/* 底座要放 2 顆 AA 電池盒（約 58×32 mm）和側面開關 */
 const BASES=[["白","#efefec",[.92,.92,.9]],["黑","#232325",[.13,.13,.14]]];
 const PRESETS=[["小",9,10],["中",11,13],["大",15,16]];
 const st={step:0,shape:"cyl",d:11,w:11,dp:11,h:13,base:0,photos:[null,null,null,null,null],sel:0,bri:0,con:100,glow:100,color:0,on:false,spin:true};
@@ -253,13 +306,15 @@ const names=()=>st.shape==="box"?["正面","右側","背面","左側","頂部"]:
 const topDims=()=>st.shape==="box"?[st.w*10,st.dp*10]:[st.d*10,st.d*10];
 const sizeTxt=()=>st.shape==="cyl"?`直徑 ${st.d} × 高 ${st.h} cm`:`寬 ${st.w} × 深 ${st.dp} × 高 ${st.h} cm`;
 let G=null,SAMPLES=[],pickSlot=null,lastSpec={},maxTex=4096;
+const M=()=>document.body.classList.contains("m");/* 手機版版面 */
 
 /* ---------- steps ---------- */
 function go(n){st.step=Math.max(0,Math.min(3,n));$$(".step").forEach((s,i)=>s.classList.toggle("on",i===st.step));
  $$(".st").forEach((b,i)=>{if(i===st.step)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",i<st.step)});
  $("#prev").style.visibility=st.step?"visible":"hidden";$("#next").style.visibility=st.step<3?"visible":"hidden";
  $("#footNote").textContent=["下一步：上傳照片","下一步：排列與裁切","下一步：3D 預覽","確認無誤後下載設計檔傳給賣家"][st.step];
- if(st.step===2)drawStrip();if(st.step===3){refreshSummary();if(G)G.wake()}window.scrollTo({top:0,behavior:"smooth"})}
+ window.scrollTo({top:0,behavior:M()?"auto":"smooth"});mStep();
+ if(st.step===2)drawStrip();if(st.step===3){refreshSummary();if(G)G.wake()}}
 $("#steps").onclick=e=>{const b=e.target.closest(".st");if(b)go(+b.dataset.s)};
 $("#prev").onclick=()=>go(st.step-1);$("#next").onclick=()=>go(st.step+1);$("#toPreview").onclick=()=>go(3);
 
@@ -323,21 +378,21 @@ function drawPhoto(g,p,x,y,w,h,blank="#d6d6d6"){const[iw,ih]=pdim(p),s=Math.max(
 
 /* ---------- step 3: strip editor ---------- */
 const strip=$("#strip");let sv={};const topc=$("#topc");let tv={};
-function drawStrip(){const L=layout(),box=$("#stripbox"),cw=box.clientWidth-30;if(cw<=0)return;const maxH=Math.min(300,window.innerHeight*.38);let w=cw,h=w*L.H/L.total;if(h>maxH){h=maxH;w=h*L.total/L.H}
+function drawStrip(){const mob=M(),L=layout(),box=$("#stripbox"),cw=box.clientWidth-(mob?14:30);if(cw<=0)return;const maxH=mob?64:Math.min(300,window.innerHeight*.38);let w=cw,h=w*L.H/L.total;if(h>maxH){h=maxH;w=h*L.total/L.H}
  const dpr=Math.min(2,devicePixelRatio||1);strip.width=Math.round(w*dpr);strip.height=Math.round(h*dpr);strip.style.width=w+"px";strip.style.height=h+"px";const g=strip.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);const k=w/L.total;sv={k,L,w,h};
  g.fillStyle="#e9e8e4";g.fillRect(0,0,w,h);g.filter="grayscale(1)";
  L.segs.forEach(s=>{const x=s.x0*k,sw=s.w*k;if(s.pi!==null)drawPhoto(g,st.photos[s.pi],x,0,sw,h);else{g.save();g.fillStyle="#f3f2ee";g.fillRect(x,0,sw,h);g.strokeStyle="#d8d6d0";g.beginPath();g.rect(x,0,sw,h);g.clip();for(let t=-h;t<sw;t+=12){g.beginPath();g.moveTo(x+t,h);g.lineTo(x+t+h,0);g.stroke()}g.restore()}});
  g.filter="none";g.save();g.setLineDash([5,5]);g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=1.5;L.fx.slice(1,4).forEach(x=>{if(!L.segs.some(s=>Math.abs(s.x0-x)<.01)){g.beginPath();g.moveTo(x*k,0);g.lineTo(x*k,h);g.stroke()}});g.restore();const bp=BAND*k;g.fillStyle="rgba(20,20,20,.5)";g.fillRect(0,0,w,bp);g.fillRect(0,h-bp,w,bp);
  L.segs.forEach((s,i)=>{const x=s.x0*k,sw=s.w*k;if(i){g.fillStyle="#fff";g.fillRect(x-1,0,2,h)}
-  g.font="600 12px Inter,'Noto Sans TC',sans-serif";const t=s.pi===null?s.label+"・點此加照片":s.label+" "+(s.w/10).toFixed(1)+"×"+st.h+" cm",tw=Math.min(sw-16,g.measureText(t).width+14);g.fillStyle="rgba(0,0,0,.62)";g.fillRect(x+8,h-bp-28,tw,20);g.fillStyle="#fff";g.fillText(t,x+15,h-bp-14);
+  if(!mob){g.font="600 12px Inter,'Noto Sans TC',sans-serif";const t=s.pi===null?s.label+"・點此加照片":s.label+" "+(s.w/10).toFixed(1)+"×"+st.h+" cm",tw=Math.min(sw-16,g.measureText(t).width+14);g.fillStyle="rgba(0,0,0,.62)";g.fillRect(x+8,h-bp-28,tw,20);g.fillStyle="#fff";g.fillText(t,x+15,h-bp-14)}
   if(s.pi!==null&&s.pi===st.sel){g.strokeStyle="#ff5a3c";g.lineWidth=3;g.strokeRect(x+1.5,1.5,sw-3,h-3)}});
  const n=st.photos.filter(Boolean).length,blank=L.segs.filter(s=>s.pi===null).length,m=$("#arrMsg");
  $("#stripCap").textContent=`展開長度 ${(L.total/10).toFixed(1)} cm × 高 ${st.h} cm · 每面 ${L.segs.map(s=>(s.w/10).toFixed(1)).filter((v,i,a)=>a.indexOf(v)===i).join(" / ")} × ${st.h} cm · 上下深色帶為 ${BAND} mm 邊框${st.shape==="box"&&st.w!==st.dp?" · 寬與深不同，所以正背面和側面寬度不同":""}`;
  if(!n){m.className="msg warn";m.textContent="還沒有照片，燈罩會是素面。"}else if(blank){m.className="msg warn";m.textContent=`還有 ${blank} 面沒有照片，會做成素面。`}else{m.className="msg ok";m.textContent="✓ 燈罩已全部排滿。"}
- drawTop();selUI()}
+ drawTop();selUI();if(mob)drawFocus()}
 function segAt(px){const L=sv.L;if(!L)return null;const mm=px/sv.k;return L.segs.find(s=>mm>=s.x0&&mm<s.x0+s.w)||null}
 let drag=null;
-strip.addEventListener("pointerdown",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s)return;if(s.pi===null){pickSlot=s.slot;$("#fileOne").click();return}
+strip.addEventListener("pointerdown",e=>{const r=strip.getBoundingClientRect(),s=segAt(e.clientX-r.left);if(!s)return;if(M()){fFocus(s.slot);return}if(s.pi===null){pickSlot=s.slot;$("#fileOne").click();return}
  st.sel=s.pi;const p=st.photos[s.pi];drag={x:e.clientX,y:e.clientY,ox:p.ox,oy:p.oy,sw:s.w*sv.k,sh:sv.h,p};strip.setPointerCapture(e.pointerId);strip.classList.add("drag");drawStrip()});
 strip.addEventListener("pointermove",e=>{if(!drag)return;const p=drag.p;p.ox=drag.ox+(e.clientX-drag.x)/drag.sw;p.oy=drag.oy+(e.clientY-drag.y)/drag.sh;clampP(p);drawStrip();if(G)G.retex()});
 const endDrag=()=>{drag=null;strip.classList.remove("drag")};strip.addEventListener("pointerup",endDrag);strip.addEventListener("pointercancel",endDrag);
@@ -388,7 +443,7 @@ function heightmap(){const L=layout(),pxmm=Math.min(5,(maxTex-16)/L.total,(maxTe
  fill(0,W,0,bp,1);fill(0,W,H-bp,H,1);
  const data=new Uint8Array(W*H*4);let sum=0;for(let y=0;y<H;y++){const ry=H-1-y;for(let x=0;x<W;x++){const v=tn[y*W+x];sum+=v;const o=(ry*W+x)*4,q=Math.round(v*255);data[o]=data[o+1]=data[o+2]=q;data[o+3]=255}}
  const mean=T_MIN+sum/(W*H)*(T_MAX-T_MIN),area=L.total*L.H;
- lastSpec={"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（暗處厚、亮處薄）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm${st.shape==="box"?"、每面左右 2 mm":"、照片間 1.2 mm"}`,"展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":"0.2 mm 噴嘴 · 0.1 mm 層高 · 100% 填充","底座":`高 ${BASE_H/10} cm，內裝 3 顆 AA 電池與單顆 LED，側面按壓開關`};
+ lastSpec={"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（暗處厚、亮處薄）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm${st.shape==="box"?"、每面左右 2 mm":"、照片間 1.2 mm"}`,"展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":"0.2 mm 噴嘴 · 0.1 mm 層高 · 100% 填充","底座":`高 ${BASE_H/10} cm，內裝 2 顆 AA 電池與單顆 LED，側面按壓開關`};
  return{data,W,H,pxmm,vol:area*mean}}
 function topmap(){const[TW,TD]=topDims(),pxmm=Math.min(5,(maxTex-16)/Math.max(TW,TD)),W=Math.round(TW*pxmm),H=Math.round(TD*pxmm),p=st.photos[4],cyl=st.shape==="cyl";
  const c=mk(W,H,g=>{g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingQuality="high";if(p)drawPhoto(g,p,0,0,W,H)});
@@ -408,7 +463,7 @@ function refreshSummary(){const ps=st.photos.filter(Boolean),ns=ps.filter(p=>p.s
  const[TW,TD]=topDims(),ts=h/Math.max(TW,TD),tw2=TW*ts,th2=TD*ts,fc=mk(Math.round(w+tw2+12),h,g=>{g.fillStyle="#fff";g.fillRect(0,0,w+tw2+12,h);g.drawImage(c,0,0);const x=w+12,y=(h-th2)/2,p=st.photos[4];g.save();g.beginPath();if(st.shape==="cyl")g.arc(x+tw2/2,y+th2/2,tw2/2,0,7);else g.rect(x,y,tw2,th2);g.clip();if(p)drawPhoto(g,p,x,y,tw2,th2);else{g.fillStyle="#eee";g.fillRect(x,y,tw2,th2)}g.restore();g.font=`600 ${fs}px sans-serif`;const lw=g.measureText("頂部").width;g.fillStyle="rgba(0,0,0,.6)";g.fillRect(x+tw2/2-lw/2-6,h-fs-14,lw+12,fs+8);g.fillStyle="#fff";g.fillText("頂部",x+tw2/2-lw/2,h-12)});
  $("#sheet").src=fc.toDataURL("image/jpeg",.85)}
 function orderText(){const ps=st.photos.map((p,i)=>p?`　${names()[i]}：${p.sample?"示範照片 "+p.name:p.name}（${(p.span||1)>1?`橫跨 ${p.span} 面、`:""}縮放 ${Math.round(p.zoom*100)}%${p.rot?`、旋轉 ${p.rot}°`:""}）`:null).filter(Boolean);
- return[`客製透光夜燈　訂單 ${code}`,`款式：${st.shape==="cyl"?"圓筒":"長方體"}`,`尺寸：${sizeTxt()}`,`底座：${BASES[st.base][0]}`,`照片 ${ps.length} 張：`,...ps,`燈光：${COLORS[st.color][0]}（${COLORS[st.color][3]}）`,`電源：3 顆 AA 電池，側面按壓開關`,`明暗：亮度 ${st.bri>0?"+":""}${st.bri}、對比 ${st.con}%`].join("\n")}
+ return[`客製透光夜燈　訂單 ${code}`,`款式：${st.shape==="cyl"?"圓筒":"長方體"}`,`尺寸：${sizeTxt()}`,`底座：${BASES[st.base][0]}`,`照片 ${ps.length} 張：`,...ps,`燈光：${COLORS[st.color][0]}（${COLORS[st.color][3]}）`,`電源：2 顆 AA 電池，側面按壓開關`,`明暗：亮度 ${st.bri>0?"+":""}${st.bri}、對比 ${st.con}%`].join("\n")}
 $("#copy").onclick=async()=>{const b=$("#copy"),t=orderText();try{await navigator.clipboard.writeText(t);b.textContent="✓ 已複製"}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");b.textContent="✓ 已複製"}catch(_){b.textContent="請手動複製"}ta.remove()}setTimeout(()=>b.textContent="複製文字版訂購資訊",1800)};
 
 /* ---------- design file: save / open ---------- */
@@ -418,12 +473,15 @@ function designData(){return{app:FILE_APP,v:FILE_V,code,created:new Date().toISO
  settings:{shape:st.shape,d:st.d,w:st.w,dp:st.dp,h:st.h,base:st.base,bri:st.bri,con:st.con,glow:st.glow,color:st.color,light:COLORS[st.color][0]},
  photos:st.photos.map(p=>p?{name:p.name,sample:!!p.sample,zoom:p.zoom,ox:p.ox,oy:p.oy,rot:p.rot,span:p.span||1,img:imgURL(p.img)}:null),
  summary:orderText()}}
+const DL=window.claude&&typeof window.claude.use==="function"?window.claude.use("downloads").catch(()=>null):null;
 $("#dlDesign").onclick=async()=>{const b=$("#dlDesign");b.disabled=true;b.textContent="打包中…";
  try{await new Promise(r=>setTimeout(r,30));const blob=new Blob([JSON.stringify(designData())],{type:"application/json"}),fn=`${code}-設計檔.json`;
-  const file=new File([blob],fn,{type:"application/json"});let shared=false;
+  const dl=DL?await DL:null;   // 在 Claude 網頁上：要透過平台的存檔功能，一般下載連結在那裡不會動
+  if(dl){try{await dl.save({filename:fn,data:blob});b.textContent="✓ 設計檔已儲存"}catch(e){const c=e&&e.code;b.textContent=c==="declined"?"已取消":c==="host_unavailable"?"這裡無法存檔，請用瀏覽器開啟":"儲存失敗，請再試一次"}}
+  else{const file=new File([blob],fn,{type:"application/json"});let shared=false;
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`透光夜燈 ${code}`});shared=true}catch(e){if(e.name==="AbortError")shared=true}}
   if(!shared){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-  b.textContent="✓ 設計檔已產生"}catch(e){b.textContent="產生失敗，請再試一次"}
+  b.textContent="✓ 設計檔已產生"}}catch(e){b.textContent="產生失敗，請再試一次"}
  setTimeout(()=>{b.textContent="下載設計檔";b.disabled=false},2000)};
 const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
 async function openDesign(file){let j;try{j=JSON.parse(await file.text())}catch(e){alert("這不是設計檔，打不開。");return}
@@ -531,12 +589,83 @@ function setColor(){const c=COLORS[st.color];if(G)G.U.uColor.value.set(...c[2]);
 function toggleLamp(){st.on=!st.on;$("#lamp").setAttribute("aria-pressed",st.on);$("#lampTxt").textContent=st.on?"燈光：開":"燈光：關"}
 $("#lamp").onclick=toggleLamp;
 
+/* ---------- phone: bottom toolbar + slide-up controls; arrange one face at a time ---------- */
+const MQ=matchMedia("(max-width: 760px)"),dock=$("#dock"),fcv=$("#fcv");
+const ICON={shape:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/>',
+ size:'<path d="M4 20L20 4M4 20v-6M4 20h6M20 4h-6M20 4v6"/>',
+ color:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/>',
+ photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 8"/>',
+ zoom:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/>',
+ span:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M9 6v12M15 6v12" stroke-dasharray="2 2"/>',
+ tone:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'};
+const TOOLS={0:[["shape","形狀"],["size","尺寸"],["color","顏色"]],2:[["photo","照片"],["zoom","縮放"],["span","橫跨"],["tone","明暗"]]};
+const PANES={shape:["#gShape"],size:["#gSize"],color:["#gBase","#gLight"],photo:["#editRow","#toolRow"],zoom:["#zoomRow","#fitRow"],span:["#spanRow"],tone:["#toneBox"]};
+const homes=new Map();
+function park(node,into){if(!homes.has(node)){const m=document.createComment("home");node.before(m);homes.set(node,m)}into.appendChild(node)}
+function applyMode(){const mob=MQ.matches;document.body.classList.toggle("m",mob);
+ if(mob){Object.entries(PANES).forEach(([k,sels])=>sels.forEach(s=>park($(s),$(`#sheet .pane[data-k="${k}"]`))));park($("#stripbox"),$("#fOverview"))}
+ else homes.forEach((m,node)=>m.after(node));
+ mStep();if(st.step===2)drawStrip();else if(st.step===0)drawDim()}
+function measure(){const r=document.documentElement.style;r.setProperty("--topoff",($(".top").offsetHeight+$("#steps").offsetHeight)+"px");r.setProperty("--dockh",dock.offsetHeight+"px")}
+function mStep(){const b=document.body,s=st.step;for(let i=0;i<4;i++)b.classList.toggle("s"+i,i===s);b.classList.toggle("fill",MQ.matches&&(s===0||s===2));closeSheet();
+ $("#dtools").innerHTML=(TOOLS[s]||[]).map(([k,l])=>`<button class="dt" data-k="${k}" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join("");
+ $("#dPrev").style.visibility=s?"visible":"hidden";$("#dNext").textContent=s<3?"下一步 ›":"下載設計檔";measure()}
+function openSheet(k){dock.dataset.open=k;document.body.classList.add("sheet");$$("#sheet .pane").forEach(p=>p.classList.toggle("on",p.dataset.k===k));$$("#dtools .dt").forEach(b=>b.setAttribute("aria-expanded",b.dataset.k===k));
+ const t=Object.values(TOOLS).flat().find(x=>x[0]===k);$("#shT").textContent=t?t[1]:"";$("#sheet").scrollTop=0;measure()}
+function closeSheet(){delete dock.dataset.open;document.body.classList.remove("sheet");$$("#dtools .dt").forEach(b=>b.setAttribute("aria-expanded","false"));measure()}
+$("#dtools").onclick=e=>{const b=e.target.closest(".dt");if(!b)return;dock.dataset.open===b.dataset.k?closeSheet():openSheet(b.dataset.k)};
+$("#sheetX").onclick=closeSheet;
+$("#dPrev").onclick=()=>go(st.step-1);
+$("#dNext").onclick=()=>st.step<3?go(st.step+1):$("#dlDesign").click();
+new ResizeObserver(measure).observe(dock);addEventListener("resize",measure);
+MQ.addEventListener("change",applyMode);
+
+/* focus view: the faces (a photo spanning 2 faces counts as one) and then the top, one at a time, as big as the screen allows */
+let fSlot=0,fv=null;
+const fItems=()=>layout().segs.map(s=>({s,slot:s.slot,pi:s.pi,label:s.label})).concat([{s:null,slot:4,pi:st.photos[4]?4:null,label:"頂部"}]);
+const fIndex=(it,slot)=>slot===4?it.length-1:Math.max(0,it.findIndex(o=>o.s&&slot>=o.s.slot&&slot<o.s.slot+o.s.span));
+function fFocus(slot){fSlot=slot;const it=fItems(),o=it[fIndex(it,slot)];st.sel=o.pi??o.slot;drawStrip()}
+function drawFocus(){if(!M()||st.step!==2)return;const it=fItems();let i=fIndex(it,fSlot),o=it[i];
+ if(st.sel!=null&&st.sel!==(o.pi??o.slot)){fSlot=st.sel;i=fIndex(it,fSlot);o=it[i];st.sel=o.pi??o.slot;return drawStrip()}   // selection changed elsewhere (swap, new photo): follow it
+ const box=$("#fStage"),cw=box.clientWidth,ch=box.clientHeight;if(!cw||!ch)return;const dpr=Math.min(2,devicePixelRatio||1);
+ fcv.width=Math.round(cw*dpr);fcv.height=Math.round(ch*dpr);const g=fcv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+ const top=!o.s,cyl=st.shape==="cyl",[TW,TD]=topDims(),mw=top?TW:o.s.w,mh=top?TD:st.h*10,pad=22,k=Math.min((cw-2*pad)/mw,(ch-2*pad)/mh),w=mw*k,h=mh*k,x=(cw-w)/2,y=(ch-h)/2,p=o.pi!=null?st.photos[o.pi]:null;
+ fv={x,y,w,h,o,p};
+ g.fillStyle="#26262a";g.fillRect(0,0,cw,ch);
+ const shape=()=>{g.beginPath();if(top&&cyl)g.arc(x+w/2,y+h/2,w/2,0,7);else g.rect(x,y,w,h)};
+ if(p){g.filter="grayscale(1)";const[iw,ih]=pdim(p),s=Math.max(w/iw,h/ih)*p.zoom;   // the part outside the crop, faded, so you can see what is left out
+  g.save();g.globalAlpha=.3;g.translate(x+w/2+p.ox*w,y+h/2+p.oy*h);g.rotate(p.rot*Math.PI/180);g.drawImage(p.img,-p.img.width*s/2,-p.img.height*s/2,p.img.width*s,p.img.height*s);g.restore();
+  g.save();shape();g.clip();drawPhoto(g,p,x,y,w,h);g.restore();g.filter="none"}
+ else{g.save();shape();g.clip();g.fillStyle="#f3f2ee";g.fillRect(x,y,w,h);g.strokeStyle="#d8d6d0";g.lineWidth=1;for(let t=-h;t<w;t+=14){g.beginPath();g.moveTo(x+t,y+h);g.lineTo(x+t+h,y);g.stroke()}g.restore();
+  g.font="600 15px Inter,'Noto Sans TC',sans-serif";const t="點這裡選照片",tw=g.measureText(t).width+28;g.fillStyle="rgba(0,0,0,.72)";g.fillRect(x+w/2-tw/2,y+h/2-18,tw,36);g.fillStyle="#fff";g.textAlign="center";g.fillText(t,x+w/2,y+h/2+5);g.textAlign="start"}
+ const bp=BAND*k;g.save();shape();g.clip();g.fillStyle=g.strokeStyle="rgba(20,20,20,.5)";if(top){g.lineWidth=bp*2;shape();g.stroke()}else{g.fillRect(x,y,w,bp);g.fillRect(x,y+h-bp,w,bp)}g.restore();
+ if(!top&&o.s.span>1){const L=layout();g.save();g.setLineDash([6,6]);g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=1.5;for(let j=o.s.slot+1;j<o.s.slot+o.s.span;j++){const xx=x+(L.fx[j]-o.s.x0)*k;g.beginPath();g.moveTo(xx,y);g.lineTo(xx,y+h);g.stroke()}g.restore()}
+ g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=1.5;shape();g.stroke();
+ const n=it.length,dim=top?(cyl?`直徑 ${st.d} cm`:`${st.w} × ${st.dp} cm`):`${(o.s.w/10).toFixed(1)} × ${st.h} cm`;
+ $("#fLab").innerHTML=`${esc(o.label)}　${i+1} / ${n}<small>${dim} · ${p?"拖曳移動、雙指縮放":"還沒有照片"}</small>`;
+ $("#fPrev").disabled=i===0;$("#fNext").textContent=i===n-1?"看 3D 預覽 ›":"下一面 ›"}
+$("#fPrev").onclick=()=>{const it=fItems(),i=fIndex(it,fSlot);if(i>0)fFocus(it[i-1].slot)};
+$("#fNext").onclick=()=>{const it=fItems(),i=fIndex(it,fSlot);if(i<it.length-1)fFocus(it[i+1].slot);else go(3)};
+$("#fPick").onclick=()=>{const it=fItems(),o=it[fIndex(it,fSlot)];pickSlot=o.pi??o.slot;$("#fileOne").click()};
+/* one finger moves the photo, two fingers pinch to zoom */
+const fp=new Map();let fg=null;
+const fMid=P=>[P.reduce((a,q)=>a+q[0],0)/P.length,P.reduce((a,q)=>a+q[1],0)/P.length],fDist=P=>Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]);
+function fgStart(){const p=fv&&fv.p,P=[...fp.values()];fg=p&&P.length?{p,ox:p.ox,oy:p.oy,zoom:p.zoom,c:fMid(P),d:P.length>1?fDist(P):0}:null}
+fcv.addEventListener("click",()=>{if(fv&&!fv.p){pickSlot=fv.o.slot;$("#fileOne").click()}});
+fcv.addEventListener("pointerdown",e=>{if(!fv||!fv.p)return;try{fcv.setPointerCapture(e.pointerId)}catch(_){}fp.set(e.pointerId,[e.clientX,e.clientY]);fgStart()});
+fcv.addEventListener("pointermove",e=>{if(!fg||!fp.has(e.pointerId))return;fp.set(e.pointerId,[e.clientX,e.clientY]);const P=[...fp.values()],c=fMid(P),p=fg.p;
+ p.ox=fg.ox+(c[0]-fg.c[0])/fv.w;p.oy=fg.oy+(c[1]-fg.c[1])/fv.h;if(fg.d&&P.length>1)p.zoom=fg.zoom*fDist(P)/fg.d;clampP(p);drawStrip();if(G)G.retex()});
+const fEnd=e=>{fp.delete(e.pointerId);fgStart()};fcv.addEventListener("pointerup",fEnd);fcv.addEventListener("pointercancel",fEnd);
+fcv.addEventListener("wheel",e=>{if(!fv||!fv.p)return;e.preventDefault();fv.p.zoom*=e.deltaY<0?1.06:1/1.06;clampP(fv.p);drawStrip();if(G)G.retex()},{passive:false});
+new ResizeObserver(()=>drawFocus()).observe($("#fStage"));
+
 /* ---------- boot ---------- */
-renderSize();renderThumbs();go(0);init3D();setColor();
+renderSize();renderThumbs();applyMode();go(0);init3D();setColor();
 loadSamples().then(s=>{SAMPLES=s;if(!restored&&!st.photos.some(Boolean)){st.photos=[0,1,2,3].map(i=>s[i]?{...s[i]}:null).concat([null]);photosChanged()}});
 window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},geo:{heightmap,topmap,layout,topDims,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
  setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()}};
 })();
 </script>
+
 </body>
 </html>
