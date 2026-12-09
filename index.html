@@ -261,7 +261,7 @@ body.m.s2 #focus{display:flex;flex-direction:column;gap:6px;position:fixed;left:
         <div class="rng"><label for="glow">燈亮度</label><input type="range" id="glow" min="50" max="160" value="100"><output id="glowO">100%</output></div>
         <hr>
         <p class="lab" style="margin:0">排版圖 <span>右鍵或長按另存</span></p>
-        <img id="sheet" alt="燈罩展開排版圖">
+        <img id="layoutImg" alt="燈罩展開排版圖">
         <hr>
         <button class="btn" id="dlDesign" style="width:100%;justify-content:center">下載設計檔</button>
         <p class="msg" style="text-align:center;margin:8px 0 10px">把這個檔案傳給賣家（LINE、Email 都可以）。檔案裡有全部照片和設定，賣家打開就能看到跟你一模一樣的燈。</p>
@@ -459,7 +459,7 @@ function refreshSummary(){const ps=st.photos.filter(Boolean),ns=ps.filter(p=>p.s
  const L=layout(),w=Math.min(1400,Math.round(L.total*2.4)),h=Math.round(w*L.H/L.total),fs=Math.max(12,Math.round(h/16));
  const c=mk(w,h,g=>{g.fillStyle="#fff";g.fillRect(0,0,w,h);const k=w/L.total;L.segs.forEach((s,i)=>{if(s.pi!==null)drawPhoto(g,st.photos[s.pi],s.x0*k,0,s.w*k,h);else{g.fillStyle="#eee";g.fillRect(s.x0*k,0,s.w*k,h)}g.font=`600 ${fs}px sans-serif`;const tw=g.measureText(s.label).width;g.fillStyle="rgba(0,0,0,.6)";g.fillRect(s.x0*k+6,h-fs-14,tw+12,fs+8);g.fillStyle="#fff";g.fillText(s.label,s.x0*k+12,h-12);if(i){g.fillStyle="#fff";g.fillRect(s.x0*k-1,0,2,h)}})});
  const[TW,TD]=topDims(),ts=h/Math.max(TW,TD),tw2=TW*ts,th2=TD*ts,fc=mk(Math.round(w+tw2+12),h,g=>{g.fillStyle="#fff";g.fillRect(0,0,w+tw2+12,h);g.drawImage(c,0,0);const x=w+12,y=(h-th2)/2,p=st.photos[4];g.save();g.beginPath();if(st.shape==="cyl")g.arc(x+tw2/2,y+th2/2,tw2/2,0,7);else g.rect(x,y,tw2,th2);g.clip();if(p)drawPhoto(g,p,x,y,tw2,th2);else{g.fillStyle="#eee";g.fillRect(x,y,tw2,th2)}g.restore();g.font=`600 ${fs}px sans-serif`;const lw=g.measureText("頂部").width;g.fillStyle="rgba(0,0,0,.6)";g.fillRect(x+tw2/2-lw/2-6,h-fs-14,lw+12,fs+8);g.fillStyle="#fff";g.fillText("頂部",x+tw2/2-lw/2,h-12)});
- $("#sheet").src=fc.toDataURL("image/jpeg",.85)}
+ $("#layoutImg").src=fc.toDataURL("image/jpeg",.85)}
 function orderText(){const ps=st.photos.map((p,i)=>p?`　${names()[i]}：${p.sample?"示範照片 "+p.name:p.name}（${(p.span||1)>1?`橫跨 ${p.span} 面、`:""}縮放 ${Math.round(p.zoom*100)}%${p.rot?`、旋轉 ${p.rot}°`:""}）`:null).filter(Boolean);
  return[`客製透光夜燈　訂單 ${code}`,`款式：${st.shape==="cyl"?"圓筒":"長方體"}`,`尺寸：${sizeTxt()}`,`底座：${BASES[st.base][0]}`,`照片 ${ps.length} 張：`,...ps,`燈光：${COLORS[st.color][0]}（${COLORS[st.color][3]}）`,`電源：2 顆 AA 電池，側面按壓開關`,`明暗：亮度 ${st.bri>0?"+":""}${st.bri}、對比 ${st.con}%`].join("\n")}
 $("#copy").onclick=async()=>{const b=$("#copy"),t=orderText();try{await navigator.clipboard.writeText(t);b.textContent="✓ 已複製"}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");b.textContent="✓ 已複製"}catch(_){b.textContent="請手動複製"}ta.remove()}setTimeout(()=>b.textContent="複製文字版訂購資訊",1800)};
@@ -497,6 +497,7 @@ async function openDesign(file){let j;try{j=JSON.parse(await file.text())}catch(
  renderSize();renderThumbs();drawStrip();
  if(G){G.setBase();G.U.uGain.value=7.2*st.glow/100;G.rebuild(true);G.fit(true)}
  const t=j.created?new Date(j.created):null,n=$("#loadedNote");
+ document.dispatchEvent(new CustomEvent("lp:opened",{detail:{json:j}}));
  n.textContent=`已開啟設計檔 ${code}${t&&!isNaN(t)?`（客人建立於 ${t.toLocaleString("zh-TW",{hour12:false})}）`:""}。以下是客人的原始設定。`;n.hidden=false;
  go(3)}
 $("#openDesign").onclick=()=>$("#fileDesign").click();
@@ -660,7 +661,7 @@ new ResizeObserver(()=>drawFocus()).observe($("#fStage"));
 /* ---------- boot ---------- */
 renderSize();renderThumbs();applyMode();go(0);init3D();setColor();
 loadSamples().then(s=>{SAMPLES=s;if(!restored&&!st.photos.some(Boolean)){st.photos=[0,1,2,3].map(i=>s[i]?{...s[i]}:null).concat([null]);photosChanged()}});
-window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},geo:{heightmap,topmap,layout,topDims,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
+window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},get spec(){return lastSpec},geo:{heightmap,topmap,layout,topDims,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
  setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()}};
 })();
 </script>
