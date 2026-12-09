@@ -12,12 +12,10 @@
 /* VOICE formal shop configurator: quiet, exact, confident
    IDEA a made-to-order product page: numbered steps, a cutting sheet, then the lamp on a dark shelf
    PICTURE per step: dimensioned drawing, the unrolled shade strip, the per-pixel lit 3D lamp
-   COLOUR white and warm-grey panels, black primary buttons; the lamp colour is the only hue
+   COLOUR warm cream page and panels, coffee-brown ink and primary buttons; the lamp colour is the only bright hue
    TYPE Inter for figures and Latin, Noto Sans TC for Chinese
    LAYOUT laptop: stepper bar, one wide card per step with a sticky footer; phone: stacked, preview first */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--panel:light-dark(#f6f6f4,#1b1b1e);--line:light-dark(#e6e5e1,#2d2d31);--ink:light-dark(#151515,#f2f2f0);--mute:light-dark(#6c6b68,#a3a29e);--pri:light-dark(#151515,#f2f2f0);--pri-ink:light-dark(#ffffff,#111113);--ok:light-dark(#1d7a46,#5cc88a);--warn:light-dark(#9a5b00,#f0b45a)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fbf6ee;--panel:#f3eadc;--line:#e6d9c5;--ink:#3b2a1d;--mute:#8a7560;--pri:#4a3324;--pri-ink:#fff8ee;--ok:#2f7a4a;--warn:#9a5b00}/* 固定暖米色（Lumory 風），不跟著裝置的深色模式；3D 預覽區維持深色 */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
