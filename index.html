@@ -304,7 +304,7 @@ const paint=el=>el.style.setProperty("--p",((el.value-el.min)/(el.max-el.min)*10
 const names=()=>st.shape==="box"?["正面","右側","背面","左側","頂部"]:["第 1 張","第 2 張","第 3 張","第 4 張","頂部"];
 const topDims=()=>st.shape==="box"?[st.w*10,st.dp*10]:[st.d*10,st.d*10];
 const sizeTxt=()=>st.shape==="cyl"?`直徑 ${st.d} × 高 ${st.h} cm`:`寬 ${st.w} × 深 ${st.dp} × 高 ${st.h} cm`;
-let G=null,SAMPLES=[],pickSlot=null,lastSpec={},maxTex=4096;
+let G=null,SAMPLES=[],pickSlot=null,lastSpec={},maxTex=4096;const PREVIEW_PX=3.5;   // 3D 預覽用 3.5 px/mm 就夠清楚，列印檔才用 5 px/mm
 const M=()=>document.body.classList.contains("m");/* 手機版版面 */
 
 /* ---------- steps ---------- */
@@ -431,7 +431,7 @@ $("#autoArr").onclick=()=>{st.photos.forEach(p=>{if(p){p.zoom=1;p.ox=p.oy=0;p.ro
 new ResizeObserver(()=>{if(st.step===2)drawStrip()}).observe($("#stripbox"));
 
 /* ---------- thickness texture ---------- */
-function heightmap(){const L=layout(),pxmm=Math.min(5,(maxTex-16)/L.total,(maxTex-16)/L.H),W=Math.round(L.total*pxmm),H=Math.round(L.H*pxmm);
+function heightmap(cap=5){const L=layout(),pxmm=Math.min(cap,(maxTex-16)/L.total,(maxTex-16)/L.H),W=Math.round(L.total*pxmm),H=Math.round(L.H*pxmm);
  const c=mk(W,H,g=>{g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingQuality="high";L.segs.forEach(s=>{if(s.pi!==null)drawPhoto(g,st.photos[s.pi],s.x0*pxmm,0,s.w*pxmm,H)})});
  const d=c.getContext("2d").getImageData(0,0,W,H).data,tn=new Float32Array(W*H),k=st.con/100,b=st.bri/100;
  for(let i=0;i<tn.length;i++){const y=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;tn[i]=1-Math.min(1,Math.max(0,(y-.5)*k+.5+b))}
@@ -444,7 +444,7 @@ function heightmap(){const L=layout(),pxmm=Math.min(5,(maxTex-16)/L.total,(maxTe
  const mean=T_MIN+sum/(W*H)*(T_MAX-T_MIN),area=L.total*L.H;
  lastSpec={"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（暗處厚、亮處薄）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm${st.shape==="box"?"、每面左右 2 mm":"、照片間 1.2 mm"}`,"展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":"0.2 mm 噴嘴 · 0.1 mm 層高 · 100% 填充","底座":`高 ${BASE_H/10} cm，內裝 2 顆 AA 電池與單顆 LED，側面按壓開關`};
  return{data,W,H,pxmm,vol:area*mean}}
-function topmap(){const[TW,TD]=topDims(),pxmm=Math.min(5,(maxTex-16)/Math.max(TW,TD)),W=Math.round(TW*pxmm),H=Math.round(TD*pxmm),p=st.photos[4],cyl=st.shape==="cyl";
+function topmap(cap=5){const[TW,TD]=topDims(),pxmm=Math.min(cap,(maxTex-16)/Math.max(TW,TD)),W=Math.round(TW*pxmm),H=Math.round(TD*pxmm),p=st.photos[4],cyl=st.shape==="cyl";
  const c=mk(W,H,g=>{g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingQuality="high";if(p)drawPhoto(g,p,0,0,W,H)});
  const d=c.getContext("2d").getImageData(0,0,W,H).data,k=st.con/100,b=st.bri/100,tb=(T_BLANK-T_MIN)/(T_MAX-T_MIN),bp=BAND*pxmm,data=new Uint8Array(W*H*4);let sum=0,cnt=0;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,rr=Math.hypot(x+.5-W/2,y+.5-H/2),out=cyl?rr>W/2-bp:(x<bp||x>=W-bp||y<bp||y>=H-bp);let v;
@@ -552,9 +552,9 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
   float aL=max(gl*.85,sh*.6);float a=mix(sh,aL,uLight);vec3 col=mix(vec3(0.),gc*(gl*.85/(aL+1e-4)),uLight);gl_FragColor=vec4(col,a);}`});
  scene.add(new THREE.Mesh(new THREE.CircleGeometry(900,96).rotateX(-Math.PI/2),floorMat));
  let grp=new THREE.Group(),tex=null,tex2=null;scene.add(grp);
- function retexNow(){const hm=heightmap();const t=new THREE.DataTexture(hm.data,hm.W,hm.H,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=st.shape==="cyl"?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();t.needsUpdate=true;
+ function retexNow(){dirty=false;const hm=heightmap(PREVIEW_PX);const t=new THREE.DataTexture(hm.data,hm.W,hm.H,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=st.shape==="cyl"?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=R.capabilities.getMaxAnisotropy();t.needsUpdate=true;
   if(tex)tex.dispose();tex=t;shadeMat.uniforms.uTex.value=t;shadeMat.uniforms.uTexel.value.set(1/hm.W,1/hm.H);shadeMat.uniforms.uPxmm.value=hm.pxmm;
-  const tm=topmap(),t2=new THREE.DataTexture(tm.data,tm.W,tm.H,THREE.RGBAFormat);t2.magFilter=THREE.LinearFilter;t2.minFilter=THREE.LinearMipmapLinearFilter;t2.generateMipmaps=true;t2.anisotropy=R.capabilities.getMaxAnisotropy();t2.needsUpdate=true;
+  const tm=topmap(PREVIEW_PX),t2=new THREE.DataTexture(tm.data,tm.W,tm.H,THREE.RGBAFormat);t2.magFilter=THREE.LinearFilter;t2.minFilter=THREE.LinearMipmapLinearFilter;t2.generateMipmaps=true;t2.anisotropy=R.capabilities.getMaxAnisotropy();t2.needsUpdate=true;
   if(tex2)tex2.dispose();tex2=t2;topMat.uniforms.uTex.value=t2;topMat.uniforms.uTexel.value.set(1/tm.W,1/tm.H);topMat.uniforms.uPxmm.value=tm.pxmm;
   lastSpec["頂部"]=st.photos[4]?"照片（邊緣 "+BAND+" mm 加厚）":"素面 "+T_BLANK+" mm";lastSpec["預估用料"]=`約 ${Math.round((hm.vol+tm.vol)/1000*1.24)} g PLA（燈罩含頂部）`;
   if(st.step===3)refreshSummary()}
@@ -574,15 +574,15 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
    g.add(new THREE.Mesh(new THREE.PlaneGeometry(W-2*(T_MAX-mid),D-2*(T_MAX-mid)).rotateX(-Math.PI/2).translate(0,BASE_H+H,0),topMat));
    g.add(new THREE.Mesh(new THREE.BoxGeometry(W+4,BASE_H,D+4).translate(0,BASE_H/2,0),baseMat));button(g,D/2+2,0);U.uRef.value=Math.min(W,D)/2;floorMat.uniforms.uR.value=Math.max(W,D)/2+2}
   U.uLamp.value.set(0,BASE_H+H*.3,0);scene.remove(grp);grp.traverse(o=>{if(o.geometry)o.geometry.dispose()});grp=g;scene.add(grp)}
- let tA=0,tB=0,needFit=true,needReset=true;
+ let tA=0,tB=0,needFit=true,needReset=true,dirty=false,dirtyGeo=false;   // dirty: 有改動但 3D 不在畫面上，等回到第 4 步再算
  function fitView(reset){const H=st.h*10,Wd=st.shape==="cyl"?st.d*10:Math.hypot(st.w,st.dp)*10,ty=BASE_H*.5+H*.5,dist=Math.max(Wd*1.25/Math.min(1,cam.aspect||1),H+BASE_H)*2.7;ctl.target.set(0,ty,0);
   if(reset)cam.position.set(dist*Math.sin(.45),ty+dist*Math.sin(.36),dist*Math.cos(.45));else{const v=cam.position.clone().sub(ctl.target).setLength(dist);cam.position.copy(ctl.target).add(v)}ctl.minDistance=dist*.35;ctl.maxDistance=dist*2.4;ctl.update()}
  const api={U,
-  rebuild(fit){if(fit)needFit=true;clearTimeout(tA);tA=setTimeout(()=>{geomNow();retexNow();if(needFit){fitView(needReset);needFit=needReset=false}},40)},
-  retex(){clearTimeout(tB);tB=setTimeout(retexNow,70)},
+  rebuild(fit){if(fit)needFit=true;if(st.step!==3||lost){dirty=dirtyGeo=true;return}clearTimeout(tA);tA=setTimeout(()=>{dirtyGeo=false;geomNow();retexNow();if(needFit){fitView(needReset);needFit=needReset=false}},40)},
+  retex(){if(st.step!==3||lost){dirty=true;return}clearTimeout(tB);tB=setTimeout(retexNow,70)},
   fit(reset){needFit=true;needReset=!!reset;api.rebuild(true)},
   setBase(){baseMat.uniforms.uBase.value.set(...BASES[st.base][2])},
-  wake(){size();fitView(false);loop()}};
+  wake(){size();if(dirtyGeo)api.rebuild(false);else if(dirty)retexNow();fitView(false);loop()}};
  $("#reset").onclick=()=>fitView(true);
  $("#spin").onclick=()=>{st.spin=!st.spin;ctl.autoRotate=st.spin;$("#spin").setAttribute("aria-pressed",st.spin)};
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){st.spin=false;ctl.autoRotate=false;$("#spin").setAttribute("aria-pressed",false)}
@@ -591,6 +591,9 @@ function init3D(){if(!window.THREE||!THREE.OrbitControls){$("#loading").textCont
  let running=false;const halo=$("#halo"),dim=$("#dim2");
  function frame(){if(st.step!==3){running=false;return}const tg=st.on?1:0;U.uLight.value+=(tg-U.uLight.value)*.09;if(Math.abs(tg-U.uLight.value)<.002)U.uLight.value=tg;halo.style.opacity=(U.uLight.value*.28).toFixed(3);dim.style.opacity=(U.uLight.value*.62).toFixed(3);ctl.update();R.render(scene,cam);requestAnimationFrame(frame)}
  function loop(){if(!running){running=true;requestAnimationFrame(frame)}}
+ let lost=false;
+ R.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();lost=true;running=false;const n=document.createElement("div");n.id="glLost";n.className="hint";n.style.cssText="opacity:1;top:50%;bottom:auto;transform:translate(-50%,-50%)";n.textContent="3D 預覽暫停中，正在重新連線顯示卡…";stage.append(n)});
+ R.domElement.addEventListener("webglcontextrestored",()=>{lost=false;tex=tex2=null;const n=$("#glLost");if(n)n.remove();dirtyGeo=true;if(st.step===3)api.wake()});
  G=api;api.rebuild(true)}
 $("#cols").innerHTML=COLORS.map(([n,hex,,k],i)=>`<button style="background:${hex}" data-c="${i}" title="${n} ${k}" aria-pressed="${i===st.color}">${n}</button>`).join("");
 $("#cols").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.color=+b.dataset.c;setColor();if(!st.on)toggleLamp()};
