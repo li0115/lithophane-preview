@@ -228,6 +228,52 @@ body.m .step.on.back{animation-name:fadeIn}
 .msg:not(:empty){animation:fadeIn .3s var(--ease-out)}
 :focus-visible{transition:outline-offset var(--t-fast) var(--ease)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ---------- 商品類別＋理線小物 ---------- */
+.cats{display:flex;justify-content:center;gap:8px;padding:12px max(4vw,16px) 0;flex-wrap:wrap}
+.cats button{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer;display:inline-flex;align-items:center}
+.cats button[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:600}
+.cats .cartb b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--panel);color:var(--ink);font-size:12px;margin-left:8px;padding:0 6px}
+body.shopmode #steps,body.shopmode main,body.shopmode #dock,body.shopmode>footer{display:none!important}
+#shop{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px) 48px}
+#shop[hidden],.pcfg[hidden],.pgrid[hidden]{display:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.pcard{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;cursor:pointer;border:1px solid var(--line);border-radius:18px;background:var(--panel);font:inherit;color:inherit}
+.pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#ece4d6;display:block}
+.pcard div{padding:14px 16px 18px}.pcard b{font-size:17px}.pcard p{margin:6px 0 10px;color:var(--mute);font-size:14px}.pcard span{font-weight:600}
+.pcard:hover{border-color:var(--ink)}
+.pcfg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.pback{grid-column:1/-1;justify-self:start}
+.pview{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:#ece4d6;touch-action:none}
+#pStage{position:absolute;inset:0}
+.pview .corner{position:absolute;right:10px;top:10px}
+.pview .tip{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mute)}
+.rng.sr{grid-template-columns:5.2em minmax(0,1fr) 4.8em}
+.hint2{font-size:13px;color:var(--mute);margin:-2px 0 14px}
+.chip.two{min-height:54px;border-radius:14px;text-align:left;padding:6px 14px;line-height:1.25;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1 1 200px}
+.chip small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.sws{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.swc{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--c);cursor:pointer;padding:0}
+.swc[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;margin-bottom:16px;background:var(--bg)}
+.qty button{width:44px;height:42px;border:0;background:none;font-size:18px;cursor:pointer}
+.qty output{min-width:70px;text-align:center;font-weight:600}
+#pSum{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 16px;border-top:1px solid var(--line);padding-top:14px}
+#pSum dt{color:var(--mute)}#pSum dd{margin:0;text-align:right}#pSum .pr{font-size:20px;font-weight:700;color:var(--ink)}
+#pAdd{width:100%;justify-content:center}
+#cart{border:0;border-radius:18px;padding:0;width:min(760px,94vw);max-height:86vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#cart::backdrop{background:rgba(30,20,10,.4)}
+#cart .oh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+#cart .oh h2{margin:0;font-size:18px}
+#cList,#cFoot,#cSeller{padding:4px 20px 12px}
+#cSeller:empty{display:none}
+.ci{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ci i{width:22px;height:22px;border-radius:50%;background:var(--c);border:1px solid rgba(0,0,0,.15)}
+.ci p{margin:2px 0 0;color:var(--mute);font-size:13px}.ci .pr{font-weight:600;text-align:right;white-space:nowrap}.ci .btn2{min-height:32px;font-size:13px;margin-top:4px}
+.ctot{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:10px 0 14px}
+.cbtns{display:grid;gap:10px}.cbtns .btn,.cbtns .btn2{justify-content:center}
+.cempty{color:var(--mute);text-align:center;padding:24px 0}
+@media (max-width:820px){.pcfg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -235,6 +281,7 @@ body.m .step.on.back{animation-name:fadeIn}
   <div class="brand"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 5h14l-2 13H8z"/><path d="M9 21h8M13 18v3"/><path d="M10 9c1.5 1 4.5 1 6 0" opacity=".6"/></svg>客製透光夜燈</div>
   <div class="topr"><small>線上設計 · 3D 開燈預覽</small><button class="openf" id="openDesign" title="開啟客人傳來的設計檔">開啟設計檔</button><input type="file" id="fileDesign" accept=".json,application/json" hidden></div>
 </header>
+<nav class="cats" id="cats" aria-label="商品類別"><button data-c="lamp" aria-pressed="true">客製夜燈</button><button data-c="shop" aria-pressed="false">理線小物</button><button class="cartb" id="cartBtn">購物車<b id="cartN">0</b></button></nav>
 <nav class="steps" id="steps" aria-label="訂製步驟">
   <button class="st" data-s="0"><b>1</b><span>款式與尺寸</span></button><i class="bar"></i>
   <button class="st" data-s="1"><b>2</b><span>上傳照片</span></button><i class="bar"></i>
@@ -323,7 +370,7 @@ body.m .step.on.back{animation-name:fadeIn}
         <hr>
         <button class="btn" id="dlDesign" style="width:100%;justify-content:center">下載設計檔</button>
         <p class="msg" style="text-align:center;margin:8px 0 10px">把這個檔案傳給賣家（LINE、Email 都可以）。檔案裡有全部照片和設定，賣家打開就能看到跟你一模一樣的燈。</p>
-        <button class="btn2" id="copy" style="width:100%;justify-content:center">複製文字版訂購資訊</button>
+        <p class="msg" id="cartInLamp" hidden style="text-align:center;margin:0 0 10px"></p><button class="btn2" id="copy" style="width:100%;justify-content:center">複製文字版訂購資訊</button>
         <details><summary>製作參數（賣家用）</summary><dl id="spec"></dl></details>
       </aside>
     </div>
@@ -331,6 +378,15 @@ body.m .step.on.back{animation-name:fadeIn}
 
   <div class="foot"><button class="btn2" id="prev">‹ 上一步</button><span class="note" id="footNote"></span><button class="btn" id="next">下一步 ›</button></div>
 </main>
+<section id="shop" hidden>
+  <div class="head"><h1>理線小物</h1><p>依你的桌子和線材訂做。調好尺寸、看 3D 預覽，確認後加入購物車。</p></div>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="pcfg" id="pcfg" hidden>
+    <button class="btn2 pback" id="pBack">‹ 所有理線小物</button>
+    <div class="pview"><div id="pStage"></div><div class="corner"><button class="gh" id="pReset">重設視角</button></div><span class="tip">拖曳旋轉 · 滾輪或雙指縮放 · 灰色是示意的充電線</span></div>
+    <aside class="card"><h2 id="pName" style="margin:0 0 4px"></h2><p class="msg" id="pDesc" style="margin:0 0 18px"></p><div id="pCtl"></div><dl id="pSum"></dl><button class="btn" id="pAdd">加入購物車</button></aside>
+  </div>
+</section>
 <div id="dock">
   <div id="sheet" role="region" aria-label="操作區">
     <div class="shh"><b id="shT"></b><button class="btn2" id="sheetX">收起 ⌄</button></div>
@@ -354,7 +410,7 @@ const BASES=[["白","#efefec",[.92,.92,.9]],["黑","#232325",[.13,.13,.14]]];
 const PRESETS=[["小",9,10],["中",11,13],["大",15,16]];
 /* 彩色款：每塊面板照片面朝下平印，最底下依序是 青／洋紅／黃 三段色層（每段 K 層，用不到的層補白色），上面是白色浮雕管明暗。
    F = 每 1 層（0.1 mm）色料的透光顏色，用來算預覽；ready=false 時客人看得到但不能選（即將推出）。 */
-const CLR={K:3,LH:.1,SK:2,RMIN:.2,sat:1,ready:false,F:[[.6,.92,.98],[.97,.62,.88],[.99,.97,.55]]};
+const CLR={K:2,LH:.2,WLH:.1,SKmm:.2,ORD:[2,1,0],RMIN:.2,sat:1,ready:false,F:[[.6,.92,.98],[.97,.62,.88],[.99,.97,.55]]};
 const PF=()=>st.mat==="color"?"none":"grayscale(1)";
 const matName=()=>st.mat==="color"?"彩色（青・洋紅・黃・白 四色）":"黑白";
 const st={step:0,mat:"mono",shape:"cyl",d:11,w:11,dp:11,h:13,base:0,photos:[null,null,null,null,null],sel:0,bri:0,con:100,glow:100,color:0,on:false,spin:true};
@@ -566,19 +622,22 @@ function separate(d,W,H){const K=CLR.K,S=CLR.sat,cnt=new Uint8Array(W*H*3),sm=ne
     cur[(x+1+dx)*3+ch]+=er*7/16;nxt[(x+1-dx)*3+ch]+=er*3/16;nxt[(x+1)*3+ch]+=er*5/16;nxt[(x+1+dx)*3+ch]+=er/16}}
   const t=cur;cur=nxt;nxt=t}
  return cnt}
-const tintLUT=()=>CLR.F.map(f=>Array.from({length:CLR.K+1},(_,n)=>f.map(v=>Math.pow(v,n))));
-/* tn: 0..1（黑白＝厚度比例）。彩色（緊密疊層）：白色外層 → 青 → 洋紅 → 黃（只疊這一點需要的）→ 白色到頂。
-   白色總厚＝黑白版同一點的厚度；總厚以 0.1 mm 層為單位（平印時厚度方向本來就是一層一層印）。top＝總層數。資料列倒過來（第 0 列＝底部） */
-function pack(tn,cnt,W,H,skip){const data=new Uint8Array(W*H*4),col=!!cnt,LH=CLR.LH,SK=CLR.SK,NT=Math.round(T_MAX/LH),RL=Math.round(CLR.RMIN/LH),sm=col&&cnt.sm,cf=col?new Uint8Array(W*H*3):null,tl=col?new Uint8Array(W*H):null,tint=col?new Uint8Array(W*H*4):null,P=col?tintLUT():null;let sum=0,n=0;
- for(let y=0;y<H;y++){const ry=H-1-y;for(let x=0;x<W;x++){const i=y*W+x,j=ry*W+x,use=!skip||!skip(x,y);let v=tn[i];
-  if(col){const a=cnt[i*3],b=cnt[i*3+1],c=cnt[i*3+2],cl=a+b+c,Wt=T_MIN+v*(T_MAX-T_MIN),top=Math.max(SK+cl+RL,Math.min(NT,Math.round(Wt/LH+(sm?sm[i]:cl))));
-   v=Math.min(1,Math.max(0,((top-cl)*LH-T_MIN)/(T_MAX-T_MIN)));cf[j*3]=a;cf[j*3+1]=b;cf[j*3+2]=c;tl[j]=top;const o=j*4;for(let ch=0;ch<3;ch++)tint[o+ch]=Math.round(255*P[0][a][ch]*P[1][b][ch]*P[2][c][ch]);tint[o+3]=255;if(use){sum+=top*LH;n++}}
+const tintLUT=()=>{const u=CLR.LH/.1;return CLR.F.map(f=>Array.from({length:CLR.K+1},(_,n)=>f.map(v=>Math.pow(v,n*u))))};   // F 是每 0.1 mm 的透光
+const zoneEnd=()=>+(CLR.SKmm+3*CLR.K*CLR.LH).toFixed(2);   // 色層區頂端（mm）：這以下用色層層高印
+/* tn: 0..1（黑白＝厚度比例）。彩色（分段疊層）：白色外層 → 黃段 → 洋紅段 → 青段（每段 K 層，用不到的層是白）→ 白色到頂。
+   段只排到這一點最後用到的顏色為止，所以沒用到的顏色不佔厚度；每一層最多一種顏色＋白色，換色最少。
+   白色總厚＝黑白版同一點的厚度。top＝總厚（以 0.1 mm 為單位）；色層區用較厚的色層層高印，那一段的厚度對齊色層層高（用誤差擴散，不會一圈一圈）。資料列倒過來（第 0 列＝底部） */
+function pack(tn,cnt,W,H,skip){const data=new Uint8Array(W*H*4),col=!!cnt,WL=CLR.WLH,u=Math.round(CLR.LH/WL),SKU=Math.round(CLR.SKmm/WL),ZE=Math.round(zoneEnd()/WL),NT=Math.round(T_MAX/WL),RL=Math.round(CLR.RMIN/WL),sm=col&&cnt.sm,cf=col?new Uint8Array(W*H*3):null,tl=col?new Uint8Array(W*H):null,tint=col?new Uint8Array(W*H*4):null,P=col?tintLUT():null;let sum=0,n=0;
+ for(let y=0;y<H;y++){const ry=H-1-y;let er=0;for(let x=0;x<W;x++){const i=y*W+x,j=ry*W+x,use=!skip||!skip(x,y);let v=tn[i];
+  if(col){const a=cnt[i*3],b=cnt[i*3+1],c=cnt[i*3+2],cl=(a+b+c)*u,n3=[a,b,c],sl=CLR.ORD.reduce((m,ch,k)=>n3[ch]?k+1:m,0)*CLR.K*u,Wt=T_MIN+v*(T_MAX-T_MIN),t=Wt/WL+(sm?sm[i]:a+b+c)*u+er;
+   let top=t<ZE&&u>1?u*Math.round(t/u):Math.round(t);top=Math.max(SKU+sl+RL,Math.min(NT,top));er=Math.max(-u,Math.min(u,t-top));
+   v=Math.min(1,Math.max(0,((top-cl)*WL-T_MIN)/(T_MAX-T_MIN)));cf[j*3]=a;cf[j*3+1]=b;cf[j*3+2]=c;tl[j]=top;const o=j*4;for(let ch=0;ch<3;ch++)tint[o+ch]=Math.round(255*P[0][a][ch]*P[1][b][ch]*P[2][c][ch]);tint[o+3]=255;if(use){sum+=top*WL;n++}}
   else if(use){sum+=T_MIN+v*(T_MAX-T_MIN);n++}
   const o=j*4,q=Math.round(v*255);data[o]=data[o+1]=data[o+2]=q;data[o+3]=255}}
  return{data,cnt:cf,top:tl,tint,sum,n:Math.max(1,n)}}
 function specOf(L,mean,area,col){const box=st.shape==="box";
  if(!col)return{"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（暗處厚、亮處薄）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm${box?"、每面左右 2 mm":"、照片間 1.2 mm"}`,"表面":"四面凹凸朝外；頂部外面是平的，凹凸朝內","展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":"0.2 mm 噴嘴 · 0.1 mm 層高 · 100% 填充","底座":`高 ${BASE_H/10} cm，內裝 2 顆 AA 電池與單顆 LED，側面按壓開關`};
- return{"材質":"彩色：白色外層＋青・洋紅・黃 色層＋白色（緊密疊層）","外層":`最外面 ${(CLR.SK*CLR.LH).toFixed(1)} mm 白色平面，凹凸都在內側`,"色層":`每色最多 ${CLR.K} 層 × ${CLR.LH} mm，緊密疊在白色外層上，沒用到的顏色不佔厚度`,"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（白色厚度跟黑白版一樣，色層另外疊上去）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm、每面左右 ${(T_MAX+1.5).toFixed(1)} mm（黏合用）`,"展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":"0.4 mm 噴嘴 · 0.1 mm 層高（首層也 0.1 mm）· 100% 填充 · 照片面朝下平印","組合":"四面和頂部分開印，正、背板夾住左右側板黏成方筒","底座":`高 ${BASE_H/10} cm，內裝 2 顆 AA 電池與單顆 LED，側面按壓開關`}}
+ return{"材質":"彩色：白色外層＋黃・洋紅・青 色層＋白色（分段疊層）","外層":`最外面 ${CLR.SKmm.toFixed(1)} mm 白色平面，凹凸都在內側`,"色層":`黃、洋紅、青各一段，每段最多 ${CLR.K} 層 × ${CLR.LH} mm；每一層只有一種顏色加白色，換色最少`,"厚度範圍":`${T_MIN.toFixed(1)}–${T_MAX.toFixed(1)} mm（白色厚度跟黑白版一樣，色層另外疊上去）`,"素面厚度":`${T_BLANK} mm`,"邊框":`上下 ${BAND} mm、每面左右 ${(T_MAX+1.5).toFixed(1)} mm（黏合用）`,"展開尺寸":`${(L.total/10).toFixed(1)} × ${st.h} cm`,"平均厚度":`${mean.toFixed(2)} mm`,"預估用料":`約 ${Math.round(area*mean/1000*1.24)} g PLA（燈罩）`,"建議列印":`0.4 mm 噴嘴 · 底下 ${zoneEnd()} mm 層高 ${CLR.LH} mm、上面 0.1 mm（3MF 已設定）· 首層 ${CLR.LH} mm · 100% 填充 · 照片面朝下平印`,"組合":"四面和頂部分開印，正、背板夾住左右側板黏成方筒","底座":`高 ${BASE_H/10} cm，內裝 2 顆 AA 電池與單顆 LED，側面按壓開關`}}
 function topmap(cap=5){const[TW,TD]=topDims(),pxmm=Math.min(cap,(maxTex-16)/Math.max(TW,TD)),W=Math.round(TW*pxmm),H=Math.round(TD*pxmm),p=st.photos[4],cyl=st.shape==="cyl",col=st.mat==="color";
  const c=mk(W,H,g=>{g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingQuality="high";if(p)drawPhoto(g,p,0,0,W,H)});
  const d=c.getContext("2d").getImageData(0,0,W,H).data,k=st.con/100,b=st.bri/100,tb=(T_BLANK-T_MIN)/(T_MAX-T_MIN),bp=(col&&!cyl?Math.max(BAND,T_MAX+.5):BAND)*pxmm,tn=new Float32Array(W*H),cnt=col?(p?separate(d,W,H):new Uint8Array(W*H*3)):null;
@@ -599,15 +658,17 @@ function colorPlan(bed=PRICE.bed){const TM=T_MAX,Hw=st.h*10-TM,W=st.w*10,D=st.dp
  return{sz,nm,plates,names:plates.map(p=>p.items.map(it=>nm[it.i])),fit:plates.every(p=>p.items.every(it=>!it.bad))}}
 
 /* ---------- price：只看款式與尺寸，不看照片明暗（客人調照片時價錢不會跳） ---------- */
-const PRICE={kg:600,rs:6,rb:12,w:120,kwh:3.5,parts:60,pack:40,loss:10,mul:2.5,tAvg:2.05,purge:.6,swap:40,bed:256};   // 線材元/kg、燈罩/底座列印 g/小時、印表機 W、電費元/度、零件、包裝、損耗%、售價倍率、燈罩平均厚度 mm
+const PRICE={kg:600,rs:6,rb:12,w:120,kwh:3.5,parts:60,pack:40,loss:10,mul:2.5,mulL:2,tAvg:2.05,purge:.6,swap:40,bed:256,smul:2.5,spack:10,srate:10};   // mul＝最小尺寸倍率、mulL＝最大尺寸倍率（中間依燈罩面積線性變化）；smul/spack/srate＝理線小物的倍率、包裝、列印 g/小時
+   // 線材元/kg、燈罩/底座列印 g/小時、印表機 W、電費元/度、零件、包裝、損耗%、售價倍率、燈罩平均厚度 mm
 function priceInfo(P=PRICE){const L=layout(),[TW,TD]=topDims(),cyl=st.shape==="cyl",g=v=>v/1000*1.24;
  const gS=g((L.total*L.H+(cyl?Math.PI*TW*TD/4:TW*TD))*P.tAvg);
  const Ao=cyl?Math.PI*(st.d*5+2)**2:(st.w*10+4)*(st.dp*10+4),Ai=cyl?Math.PI*(st.d*5-.4)**2:(st.w*10-.8)*(st.dp*10-.8);
  const gB=g(Ao*4.5+(Ao-Ai)*(BASE_H-6.5)+Ai*2)*.85,gL=7,cs=colorSwaps(P),gAll=gS+gB+gL+cs.g,h=gS/P.rs+(gB+gL)/P.rb+cs.h;
  const mat=gAll/1000*P.kg,ele=h*P.w/1000*P.kwh,loss=(mat+ele)*P.loss/100,sum=mat+ele+loss+P.parts+P.pack;
- return{gS,gB,gL,g:gAll,h,mat,ele,loss,sum,sw:cs.n,gP:cs.g,plates:cs.plates,price:Math.ceil(sum*P.mul/10)*10}}
-/* 彩色（緊密疊層）：每一盤的色層每層最多 4 種線材，約換色 4 次，每次有廢料和時間 */
-function colorSwaps(P){if(st.mat!=="color")return{n:0,g:0,h:0,plates:0};const pl=colorPlan(P.bed||PRICE.bed).plates.length,n=pl*3*CLR.K*4;return{n,g:n*(P.purge??PRICE.purge),h:n*(P.swap??PRICE.swap)/3600,plates:pl}}
+ const A=cyl?Math.PI*st.d*st.h:2*(st.w+st.dp)*st.h,sz=Math.min(1,Math.max(0,(A-170)/(1156-170))),mul=P.mul+((P.mulL??P.mul)-P.mul)*sz;   // 燈罩側面積 cm²：最小 ø9×6 約 170、最大 17×17×17 約 1156
+ return{gS,gB,gL,g:gAll,h,mat,ele,loss,sum,sw:cs.n,gP:cs.g,plates:cs.plates,mul,price:Math.ceil(sum*mul/10)*10}}
+/* 彩色（分段疊層）：色層每層只有一種顏色＋白色，每層換色 1 次；沒有照片的面（例如素面頂部）不用換色 */
+function colorSwaps(P){if(st.mat!=="color")return{n:0,g:0,h:0,plates:0};const L=layout(),has=i=>i===4?!!st.photos[4]:L.segs.some(g=>g.pi!==null&&i>=g.slot&&i<g.slot+g.span),plates=colorPlan(P.bed||PRICE.bed).plates,pl=plates.length,n=plates.filter(q=>q.items.some(it=>has(it.i))).length*3*CLR.K;return{n,g:n*(P.purge??PRICE.purge),h:n*(P.swap??PRICE.swap)/3600,plates:pl}}
 const ntd=v=>`NT$${Math.round(v).toLocaleString()}`;
 
 /* ---------- summary ---------- */
@@ -620,7 +681,7 @@ function refreshSummary(){const ps=st.photos.filter(Boolean),ns=ps.filter(p=>p.s
  const[TW,TD]=topDims(),ts=h/Math.max(TW,TD),tw2=TW*ts,th2=TD*ts,fc=mk(Math.round(w+tw2+12),h,g=>{g.fillStyle="#fff";g.fillRect(0,0,w+tw2+12,h);g.drawImage(c,0,0);const x=w+12,y=(h-th2)/2,p=st.photos[4];g.save();g.beginPath();if(st.shape==="cyl")g.arc(x+tw2/2,y+th2/2,tw2/2,0,7);else g.rect(x,y,tw2,th2);g.clip();if(p)drawPhoto(g,p,x,y,tw2,th2);else{g.fillStyle="#eee";g.fillRect(x,y,tw2,th2)}g.restore();g.font=`600 ${fs}px sans-serif`;const lw=g.measureText("頂部").width;g.fillStyle="rgba(0,0,0,.6)";g.fillRect(x+tw2/2-lw/2-6,h-fs-14,lw+12,fs+8);g.fillStyle="#fff";g.fillText("頂部",x+tw2/2-lw/2,h-12)});
  $("#layoutImg").src=fc.toDataURL("image/jpeg",.85)}
 function orderText(){const ps=st.photos.map((p,i)=>p?`　${names()[i]}：${p.sample?"示範照片 "+p.name:p.name}（${(p.span||1)>1?`橫跨 ${p.span} 面、`:""}縮放 ${Math.round(p.zoom*100)}%${p.rot?`、旋轉 ${p.rot}°`:""}）`:null).filter(Boolean);
- return[`客製透光夜燈　訂單 ${code}`,`材質：${matName()}`,`款式：${st.shape==="cyl"?"圓筒":"長方體"}`,`尺寸：${sizeTxt()}`,`底座：${BASES[st.base][0]}`,`照片 ${ps.length} 張：`,...ps,`燈光：${COLORS[st.color][0]}（${COLORS[st.color][3]}）`,`電源：2 顆 AA 電池，側面按壓開關`,`明暗：亮度 ${st.bri>0?"+":""}${st.bri}、對比 ${st.con}%`,`售價：${ntd(priceInfo().price)}`].join("\n")}
+ return[`客製透光夜燈　訂單 ${code}`,`材質：${matName()}`,`款式：${st.shape==="cyl"?"圓筒":"長方體"}`,`尺寸：${sizeTxt()}`,`底座：${BASES[st.base][0]}`,`照片 ${ps.length} 張：`,...ps,`燈光：${COLORS[st.color][0]}（${COLORS[st.color][3]}）`,`電源：2 顆 AA 電池，側面按壓開關`,`明暗：亮度 ${st.bri>0?"+":""}${st.bri}、對比 ${st.con}%`,`售價：${ntd(priceInfo().price)}`,...SHOP.lampLines()].join("\n")}
 $("#copy").onclick=async()=>{const b=$("#copy"),t=orderText();try{await navigator.clipboard.writeText(t);b.textContent="✓ 已複製"}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");b.textContent="✓ 已複製"}catch(_){b.textContent="請手動複製"}ta.remove()}setTimeout(()=>b.textContent="複製文字版訂購資訊",1800)};
 
 /* ---------- design file: save / open ---------- */
@@ -629,7 +690,7 @@ const imgURL=im=>{const c=im instanceof HTMLCanvasElement?im:mk(im.naturalWidth|
 function designData(){return{app:FILE_APP,v:FILE_V,code,created:new Date().toISOString(),
  settings:{mat:st.mat,shape:st.shape,d:st.d,w:st.w,dp:st.dp,h:st.h,base:st.base,bri:st.bri,con:st.con,glow:st.glow,color:st.color,light:COLORS[st.color][0]},
  photos:st.photos.map(p=>p?{name:p.name,sample:!!p.sample,zoom:p.zoom,ox:p.ox,oy:p.oy,rot:p.rot,span:p.span||1,img:imgURL(p.img)}:null),
- summary:orderText()}}
+ summary:orderText(),...(SHOP.items().length?{cart:SHOP.fileItems()}:{})}}
 const DL=window.claude&&typeof window.claude.use==="function"?window.claude.use("downloads").catch(()=>null):null;
 $("#dlDesign").onclick=async()=>{const b=$("#dlDesign");b.disabled=true;b.textContent="打包中…";
  try{await new Promise(r=>setTimeout(r,30));const blob=new Blob([JSON.stringify(designData())],{type:"application/json"}),fn=`${code}-設計檔.json`;
@@ -642,6 +703,7 @@ $("#dlDesign").onclick=async()=>{const b=$("#dlDesign");b.disabled=true;b.textCo
  setTimeout(()=>{b.textContent="下載設計檔";b.disabled=false},2000)};
 const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
 async function openDesign(file){let j;try{j=JSON.parse(await file.text())}catch(e){alert("這不是設計檔，打不開。");return}
+ if(j&&j.app===SHOP.APP){SHOP.openOrder(j);return}
  if(!j||j.app!==FILE_APP||!j.settings||!Array.isArray(j.photos)){alert("這不是本網站產生的設計檔。");return}
  const S=j.settings,ph=[];
  for(let i=0;i<5;i++){const q=j.photos[i];if(!q||typeof q.img!=="string"||!q.img.startsWith("data:image/")){ph.push(null);continue}
@@ -657,7 +719,7 @@ async function openDesign(file){let j;try{j=JSON.parse(await file.text())}catch(
  if(G){G.setBase();G.U.uGain.value=7.2*st.glow/100;G.rebuild(true);G.fit(true)}
  const t=j.created?new Date(j.created):null,n=$("#loadedNote");
  document.dispatchEvent(new CustomEvent("lp:opened",{detail:{json:j}}));
- n.textContent=`已開啟設計檔 ${code}${t&&!isNaN(t)?`（客人建立於 ${t.toLocaleString("zh-TW",{hour12:false})}）`:""}。以下是客人的原始設定。`;n.hidden=false;
+ n.textContent=`已開啟設計檔 ${code}${t&&!isNaN(t)?`（客人建立於 ${t.toLocaleString("zh-TW",{hour12:false})}）`:""}。以下是客人的原始設定。`;n.hidden=false;SHOP.noteCart(j);
  go(3)}
 $("#openDesign").onclick=()=>$("#fileDesign").click();
 $("#fileDesign").onchange=e=>{const f=e.target.files[0];if(f)openDesign(f);e.target.value=""};
@@ -829,7 +891,158 @@ new ResizeObserver(()=>drawFocus()).observe($("#fStage"));
 /* ---------- boot ---------- */
 renderSize();renderThumbs();applyMode();go(0);init3D();setColor();drawMats();matUI();
 loadSamples().then(s=>{SAMPLES=s;if(!restored&&!st.photos.some(Boolean)){st.photos=[0,1,2,3].map(i=>s[i]?{...s[i]}:null).concat([null]);photosChanged()}});
-window.__lp={st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},get spec(){return lastSpec},priceInfo,PRICE,geo:{heightmap,topmap,layout,topDims,CLR,colorPlan,packPlates,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
+
+/* ---------- 理線小物（第一版：三款自製）：客人調參數 → 即時 3D 預覽 → 購物車 → 訂單檔 ----------
+   模型都是 2D 輪廓拉伸（長度單位 mm，Z 朝上），網頁裡直接算，賣家版用同一個模型匯出列印檔。 */
+const SHOP=(()=>{
+const APP="lumory-shop",CK="lp-cart";
+const FILS=[["白","#f1efe9"],["黑","#2b2b2d"],["灰","#8e9196"],["藍","#3e70c2"],["綠","#5aa57a"],["橘","#ec8a3d"],["粉","#ee9db5"]];   // 可選顏色＝賣家有的線材
+const CAB={s:{n:"細線",d:"一般手機充電線，約 3–4 mm",r:2.3,gap:3.0},l:{n:"粗線",d:"編織線、筆電線，約 4–5 mm",r:2.9,gap:3.8}};
+const LEAD=1.6;
+const arc=(cx,cy,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+// top edge from (x1,zt) to (x0,zt) with keyhole slots: round seat radius r at height zc, entry gap, chamfered mouth
+function notchTop(xs,x1,x0,zt,zc,r,gap){const P=[[x1,zt]],h=Math.sqrt(r*r-gap*gap/4),aR=Math.atan2(h,gap/2),aL=Math.PI-aR;
+ for(const xc of[...xs].sort((a,b)=>b-a))P.push([xc+gap/2+LEAD,zt],[xc+gap/2,zt-LEAD],...arc(xc,zc,r,aR,aL-2*Math.PI,36),[xc-gap/2,zt-LEAD],[xc-gap/2-LEAD,zt]);
+ P.push([x0,zt]);return P}
+// extrude a closed 2D outline: "xz" = outline (x,z) along y from off to off+depth; "yz" = outline (y,z) along x
+function ext(pts,depth,plane,off){const g=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0],q[1]))),{depth,bevelEnabled:false,curveSegments:1}),m=new THREE.Matrix4();
+ if(plane==="xz")m.set(1,0,0,0, 0,0,-1,off+depth, 0,1,0,0, 0,0,0,1);else m.set(0,0,1,off, 1,0,0,0, 0,1,0,0, 0,0,0,1);
+ g.applyMatrix4(m);return g}
+const slotsX=(n,pitch)=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*pitch);
+const P_CAB={k:"cab",t:"cab",l:"線徑",def:"s"};
+const PROD={
+ clip:{name:"桌邊理線夾",desc:"夾在桌邊，充電線卡在槽裡，插頭停在桌面，不會再掉到桌子後面。依你的桌板厚度訂做。",k:.6,unit:"個",
+  params:[{k:"D",t:"range",l:"桌板厚度",min:10,max:40,step:.5,u:"mm",def:18,help:"用尺量桌面邊緣的厚度，填實際量到的數字就好。"},{k:"n",t:"range",l:"線數",min:2,max:8,step:1,u:"條",def:5},P_CAB,{k:"col",t:"col",l:"顏色",def:3},{k:"qty",t:"qty",l:"數量",min:1,max:10,def:1}],
+  parts:()=>0,
+  build(v){const T=4,L=32,lip=16,zb=-(v.D-.4),W=v.n*14,c=CAB[v.cab],zc=T+1.8+c.r,zt=zc+c.r+3,xs=slotsX(v.n,14);   // 夾口比桌板窄 0.4 mm，靠彈性夾緊
+   const C=ext([[-L,0],[0,0],[0,zb],[-lip+2.2,zb],[-lip,zb-2.2],[-lip,zb-T+1],[-lip+1,zb-T],[T-1,zb-T],[T,zb-T+1],[T,T],[-L+1,T],[-L,T-1]],W,"yz",-W/2);
+   const R=ext([[-W/2,T-.03],[W/2,T-.03],[W/2,zt-1],...notchTop(xs,W/2-1,-W/2+1,zt,zc,c.r,c.gap),[-W/2,zt-1]],T+9,"xz",-9);
+   return{parts:[C,R],rot:[0,Math.PI/2,0],cables:xs.map(x=>({x,z:zc,r:c.r-.3,y0:-46,y1:26,plug:1})),desk:{w:W+80,z0:zb,z1:0}}}},
+ stick:{name:"黏貼線夾",desc:"背面貼雙面膠，貼在桌邊、牆面或螢幕後面，把一條或好幾條線固定好。",k:1,unit:"個",
+  params:[{k:"n",t:"range",l:"孔數",min:1,max:5,step:1,u:"孔",def:3},P_CAB,{k:"col",t:"col",l:"顏色",def:5},{k:"qty",t:"qty",l:"數量",min:1,max:20,def:4}],
+  parts:()=>2,   // 雙面膠，每個約 NT$2
+  build(v){const c=CAB[v.cab],r=c.r,wall=1.8,B=2,dep=14,R=r+wall,pitch=2*R+2,X=v.n*pitch+2,zc=B+r+.2,dz=zc-B,dx=Math.sqrt(R*R-dz*dz),f0=Math.atan2(-dz,dx),f1=Math.acos(c.gap/2/R),
+    hi=Math.sqrt(r*r-c.gap*c.gap/4),aR=Math.atan2(hi,c.gap/2),aL=Math.PI-aR,P=[[-X/2,0],[X/2,0],[X/2,B]],xs=slotsX(v.n,pitch);
+   for(const xc of[...xs].reverse())P.push(...arc(xc,zc,R,f0,f1,24),...arc(xc,zc,r,aR,aL-2*Math.PI,36),...arc(xc,zc,R,Math.PI-f1,Math.PI-f0,24));
+   P.push([-X/2,B]);
+   return{parts:[ext(P,dep,"xz",-dep/2)],rot:null,cables:xs.map(x=>({x,z:zc,r:r-.3,y0:-48,y1:48}))}}},
+ dock:{name:"桌上線材收納座",desc:"放在桌上，充電線卡在槽裡，插頭停在前面，要用時隨手就拿得到。",k:.55,unit:"個",
+  params:[{k:"n",t:"range",l:"孔數",min:3,max:8,step:1,u:"孔",def:5},P_CAB,{k:"feet",t:"yn",l:"防滑腳墊",def:1,yes:"附腳墊",no:"不用"},{k:"col",t:"col",l:"顏色",def:1},{k:"qty",t:"qty",l:"數量",min:1,max:5,def:1}],
+  parts:v=>v.feet?8:0,   // 4 個腳墊約 NT$8
+  build(v){const c=CAB[v.cab],X=(v.n-1)*20+20,Y=30,Z=22,k=2.5,zc=Z-6-c.r,xs=slotsX(v.n,20);
+   const P=[[-X/2+k,0],[X/2-k,0],[X/2,k],[X/2,Z-k],...notchTop(xs,X/2-k,-X/2+k,Z,zc,c.r,c.gap),[-X/2,Z-k],[-X/2,k]];
+   return{parts:[ext(P,Y,"xz",-Y/2)],rot:null,cables:xs.map(x=>({x,z:zc,r:c.r-.3,y0:-Y/2-1,y1:Y/2+70,plug:1}))}}}};
+const defV=pid=>Object.fromEntries(PROD[pid].params.map(q=>[q.k,q.def]));
+function norm(pid,v){v=v&&typeof v==="object"?v:{};const o={};for(const q of PROD[pid].params){let x=v[q.k];
+  if(q.t==="range"){x=+x;x=Number.isFinite(x)?Math.min(q.max,Math.max(q.min,Math.round(x/q.step)*q.step)):q.def;x=+x.toFixed(2)}
+  else if(q.t==="cab")x=x in CAB?x:q.def;else if(q.t==="yn")x=x?1:0;else if(q.t==="col")x=Number.isInteger(+x)&&FILS[+x]?+x:q.def;
+  else if(q.t==="qty"){x=Math.round(+x);x=Number.isFinite(x)?Math.min(q.max,Math.max(q.min,x)):q.def}o[q.k]=x}return o}
+const vtxt=(pid,v)=>({clip:`桌板 ${v.D} mm・${v.n} 條線・${CAB[v.cab].n}`,stick:`${v.n} 孔・${CAB[v.cab].n}`,dock:`${v.n} 孔・${CAB[v.cab].n}・${v.feet?"附":"不附"}防滑腳墊`})[pid];
+const itxt=it=>`${PROD[it.p].name}（${vtxt(it.p,it.v)}・${FILS[it.v.col][0]}色）× ${it.v.qty} ${PROD[it.p].unit}`;
+function vol(g){const a=g.attributes.position.array,ix=g.index?g.index.array:null,n=ix?ix.length:a.length/3;let s=0;
+ for(let i=0;i<n;i+=3){const p=(ix?ix[i]:i)*3,q=(ix?ix[i+1]:i+1)*3,r=(ix?ix[i+2]:i+2)*3;s+=a[p]*(a[q+1]*a[r+2]-a[q+2]*a[r+1])-a[p+1]*(a[q]*a[r+2]-a[q+2]*a[r])+a[p+2]*(a[q]*a[r+1]-a[q+1]*a[r])}return Math.abs(s/6)}
+const build=(pid,v)=>PROD[pid].build(norm(pid,v));
+function bbox(b){const B=new THREE.Box3();b.parts.forEach(g=>{g.computeBoundingBox();B.union(g.boundingBox)});return B}
+// 價錢：跟夜燈同一套（線材＋電費＋損耗＋零件＋包裝）× 理線小物倍率；包裝一行商品算一次
+function price(it,P=PRICE){const pr=PROD[it.p],v=norm(it.p,it.v),b=pr.build(v),g1=b.parts.reduce((s,g)=>s+vol(g),0)/1000*1.24*pr.k,q=v.qty,g=g1*q,h=g/(P.srate||PRICE.srate),
+  mat=g/1000*P.kg,ele=h*P.w/1000*P.kwh,loss=(mat+ele)*P.loss/100,parts=pr.parts(v)*q,pack=P.spack??PRICE.spack,sum=mat+ele+loss+parts+pack,mul=P.smul??PRICE.smul;
+ b.parts.forEach(x=>x.dispose());return{g1,g,h,mat,ele,loss,parts,pack,sum,mul,price:Math.ceil(sum*mul/10)*10}}
+
+/* cart */
+let cart=[];try{const a=JSON.parse(localStorage.getItem(CK));if(Array.isArray(a))cart=a.filter(it=>it&&PROD[it.p]).map(it=>({id:String(it.id||Math.random()),p:it.p,v:norm(it.p,it.v)}))}catch(e){}
+const saveCart=()=>{try{localStorage.setItem(CK,JSON.stringify(cart))}catch(e){}badge()};
+const total=items=>items.reduce((s,it)=>s+price(it).price,0);
+function badge(){$("#cartN").textContent=cart.length;const el=$("#cartInLamp");if(el){el.hidden=!cart.length;el.textContent=cart.length?`購物車還有 ${cart.length} 件理線小物（${ntd(total(cart))}），會一起放進設計檔。`:""}}
+const fileItems=(items=cart)=>items.map(it=>({p:it.p,v:it.v,price:price(it).price}));
+const textLines=items=>items.map((it,i)=>`${i+1}. ${itxt(it)}　${ntd(price(it).price)}`);
+const cartText=()=>[`理線小物　訂單 ${code}`,...textLines(cart),`合計：${ntd(total(cart))}`].join("\n");
+const lampLines=()=>cart.length?[`加購理線小物 ${cart.length} 件：`,...textLines(cart).map(t=>"　"+t),`加購小計：${ntd(total(cart))}`]:[];
+
+/* 3D */
+function scene3(){const sc=new THREE.Scene();sc.background=new THREE.Color("#ece4d6");
+ sc.add(new THREE.HemisphereLight(0xffffff,0x9a8a78,.9));const d1=new THREE.DirectionalLight(0xffffff,.7);d1.position.set(-120,-200,260);sc.add(d1);const d2=new THREE.DirectionalLight(0xffffff,.3);d2.position.set(220,160,90);sc.add(d2);
+ const grp=new THREE.Group();sc.add(grp);return{sc,grp}}
+function fill(grp,it){while(grp.children.length){const o=grp.children.pop();if(o.geometry)o.geometry.dispose()}
+ const b=build(it.p,it.v),m=new THREE.MeshStandardMaterial({color:FILS[norm(it.p,it.v).col][1],roughness:.55});b.parts.forEach(g=>grp.add(new THREE.Mesh(g,m)));
+ const cm=new THREE.MeshStandardMaterial({color:"#c9c4bc",roughness:.6}),pm=new THREE.MeshStandardMaterial({color:"#dedad3",roughness:.5});
+ (b.cables||[]).forEach(c=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(c.r,c.r,c.y1-c.y0,20),cm);me.position.set(c.x,(c.y0+c.y1)/2,c.z);grp.add(me);
+  if(c.plug){const pl=new THREE.Mesh(new THREE.BoxGeometry(9,18,6),pm);pl.position.set(c.x,c.y0-9,c.z);grp.add(pl)}});
+ if(b.desk){const dk=new THREE.Mesh(new THREE.BoxGeometry(b.desk.w,150,b.desk.z1-b.desk.z0),new THREE.MeshStandardMaterial({color:"#b89470",roughness:.7}));dk.position.set(0,-75,(b.desk.z0+b.desk.z1)/2);grp.add(dk)}
+ return b}
+function fitCam(cam,grp,ctl,focus){const B=new THREE.Box3().setFromObject(focus||grp),c=B.getCenter(new THREE.Vector3()),r=B.getSize(new THREE.Vector3()).length();
+ cam.position.copy(c).add(new THREE.Vector3(-.55,-1,.62).normalize().multiplyScalar(r*1.7));cam.near=r/40;cam.far=r*40;cam.updateProjectionMatrix();cam.lookAt(c);if(ctl){ctl.target.copy(c);ctl.update()}}
+let V=null;
+function viewer(){if(V)return V;const host=$("#pStage"),rd=new THREE.WebGLRenderer({antialias:true});rd.setPixelRatio(Math.min(2,window.devicePixelRatio||1));host.appendChild(rd.domElement);rd.domElement.style.cssText="width:100%;height:100%;display:block";
+ const{sc,grp}=scene3(),cam=new THREE.PerspectiveCamera(32,4/3,1,5000);cam.up.set(0,0,1);const ctl=new THREE.OrbitControls(cam,rd.domElement);
+ let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;rd.render(sc,cam)})};ctl.addEventListener("change",req);
+ const size=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();req()};new ResizeObserver(size).observe(host);
+ V={rd,sc,grp,cam,ctl,req,size};return V}
+let thumbs=null;
+function makeThumbs(){if(thumbs)return thumbs;thumbs={};try{const rd=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});rd.setSize(480,360,false);const{sc,grp}=scene3(),cam=new THREE.PerspectiveCamera(32,4/3,1,5000);cam.up.set(0,0,1);
+ for(const pid in PROD){const it={p:pid,v:defV(pid)},b=fill(grp,it);const focus=new THREE.Group();b.parts.forEach(g=>focus.add(new THREE.Mesh(g)));fitCam(cam,grp,null,focus);rd.render(sc,cam);thumbs[pid]=rd.domElement.toDataURL("image/jpeg",.86)}
+ fill(grp,{p:"dock",v:defV("dock")});rd.dispose();if(rd.forceContextLoss)rd.forceContextLoss()}catch(e){}return thumbs}
+
+/* UI */
+let cur=null;
+function setCat(c){const shop=c==="shop";document.body.classList.toggle("shopmode",shop);$("#shop").hidden=!shop;$$("#cats [data-c]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));
+ try{history.replaceState(null,"",shop?"#cable":location.pathname+location.search)}catch(e){}if(shop)showGrid();else window.dispatchEvent(new Event("resize"));window.scrollTo(0,0)}
+function showGrid(){$("#pcfg").hidden=true;$("#pgrid").hidden=false;const th=makeThumbs();
+ $("#pgrid").innerHTML=Object.entries(PROD).map(([pid,pr])=>{const lo={p:pid,v:Object.fromEntries(pr.params.map(q=>[q.k,q.t==="range"||q.t==="qty"?q.min:q.def]))};
+  return`<button class="pcard" data-p="${pid}"><img src="${th[pid]||""}" alt="${esc(pr.name)}"><div><b>${esc(pr.name)}</b><p>${esc(pr.desc)}</p><span>${ntd(price(lo).price)} 起</span></div></button>`}).join("")}
+function showCfg(pid,v){cur={p:pid,v:norm(pid,v||defV(pid))};$("#pgrid").hidden=true;$("#pcfg").hidden=false;$("#pName").textContent=PROD[pid].name;$("#pDesc").textContent=PROD[pid].desc;
+ ctlUI();const W=viewer();requestAnimationFrame(()=>{W.size();redraw(true)});window.scrollTo(0,0)}
+function ctlUI(){const pr=PROD[cur.p],v=cur.v;$("#pCtl").innerHTML=pr.params.map(q=>{const x=v[q.k];
+ if(q.t==="range")return`<div class="rng sr"><label for="q_${q.k}">${q.l}</label><input type="range" id="q_${q.k}" data-k="${q.k}" min="${q.min}" max="${q.max}" step="${q.step}" value="${x}"><output>${x} ${q.u}</output></div>${q.help?`<p class="hint2">${q.help}</p>`:""}`;
+ if(q.t==="cab")return`<p class="lab">${q.l}</p><div class="chips">${Object.entries(CAB).map(([k,c])=>`<button class="chip two" data-k="cab" data-v="${k}" aria-pressed="${x===k}">${c.n}<small>${c.d}</small></button>`).join("")}</div>`;
+ if(q.t==="yn")return`<p class="lab">${q.l}</p><div class="chips"><button class="chip" data-k="${q.k}" data-v="1" aria-pressed="${!!x}">${q.yes}</button><button class="chip" data-k="${q.k}" data-v="0" aria-pressed="${!x}">${q.no}</button></div>`;
+ if(q.t==="col")return`<p class="lab">${q.l}<span>${FILS[x][0]}</span></p><div class="sws">${FILS.map((f,i)=>`<button class="swc" data-k="col" data-v="${i}" aria-pressed="${x===i}" style="--c:${f[1]}" title="${f[0]}" aria-label="${f[0]}"></button>`).join("")}</div>`;
+ if(q.t==="qty")return`<p class="lab">${q.l}</p><div class="qty"><button data-q="-1" aria-label="減少">−</button><output>${x} ${pr.unit}</output><button data-q="1" aria-label="增加">＋</button></div>`}).join("");
+ $$("#pCtl input[type=range]").forEach(paint);sumUI()}
+let rdT=0;
+function redraw(refit){const W=viewer(),b=fill(W.grp,cur);if(refit){const f=new THREE.Group();b.parts.forEach(g=>f.add(new THREE.Mesh(g)));fitCam(W.cam,W.grp,W.ctl,f)}W.req()}
+function sumUI(){const b=build(cur.p,cur.v),B=bbox(b),s=B.getSize(new THREE.Vector3());b.parts.forEach(g=>g.dispose());const k=price(cur);
+ $("#pSum").innerHTML=`<dt>尺寸</dt><dd>約 ${Math.round(s.x)} × ${Math.round(s.y)} × ${Math.round(s.z)} mm</dd><dt>數量</dt><dd>${cur.v.qty} ${PROD[cur.p].unit}</dd><dt>售價</dt><dd class="pr">${ntd(k.price)}</dd>`}
+function changed(full){if(full)ctlUI();else sumUI();cancelAnimationFrame(rdT);rdT=requestAnimationFrame(()=>redraw(false))}
+$("#pCtl").addEventListener("input",e=>{const el=e.target;if(el.type!=="range")return;const q=PROD[cur.p].params.find(p=>p.k===el.dataset.k);cur.v[q.k]=+el.value;el.nextElementSibling.textContent=`${el.value} ${q.u}`;paint(el);changed(false)});
+$("#pCtl").addEventListener("change",e=>{if(e.target.type==="range")redraw(true)});
+$("#pCtl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.q){const q=PROD[cur.p].params.find(p=>p.t==="qty");cur.v.qty=Math.min(q.max,Math.max(q.min,cur.v.qty+ +b.dataset.q))}
+ else if(b.dataset.k){const k=b.dataset.k,raw=b.dataset.v;cur.v[k]=k==="cab"?raw:+raw}else return;cur.v=norm(cur.p,cur.v);changed(true);if(b.dataset.k==="cab")requestAnimationFrame(()=>redraw(true))});
+$("#pgrid").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(b)showCfg(b.dataset.p)});
+$("#pBack").onclick=showGrid;$("#pReset").onclick=()=>redraw(true);
+$("#pAdd").onclick=()=>{cart.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),p:cur.p,v:{...cur.v}});saveCart();const b=$("#pAdd");b.textContent="✓ 已加入購物車";setTimeout(()=>b.textContent="加入購物車",1600)};
+$$("#cats [data-c]").forEach(b=>b.onclick=()=>setCat(b.dataset.c));
+
+/* cart / order dialog: mode "mine" = 自己的購物車；"view" = 打開客人傳來的訂單 */
+const dlg=document.createElement("dialog");dlg.id="cart";
+dlg.innerHTML=`<div class="oh"><h2 id="cT">購物車</h2><button class="btn2" id="cX">關閉</button></div><div id="cList"></div><div id="cFoot"></div><div id="cSeller"></div>`;
+document.body.appendChild(dlg);
+let view=null;
+function renderCart(){const mine=!view,items=mine?cart:view.items;$("#cT").textContent=mine?"購物車":`客人訂單 ${view.code}`;
+ $("#cList").innerHTML=items.length?items.map((it,i)=>`<div class="ci"><i style="--c:${FILS[it.v.col][1]}"></i><div><b>${esc(PROD[it.p].name)}</b><p>${esc(vtxt(it.p,it.v))}・${FILS[it.v.col][0]}色・${it.v.qty} ${PROD[it.p].unit}</p>${mine?`<button class="btn2" data-del="${i}">移除</button>`:""}</div><span class="pr">${ntd(mine?price(it).price:(it.price??price(it).price))}</span></div>`).join("")
+  :`<p class="cempty">購物車是空的。</p>`;
+ const tot=mine?total(items):items.reduce((s,it)=>s+(it.price??price(it).price),0);
+ $("#cFoot").innerHTML=items.length?`<div class="ctot"><span>合計</span><span>${ntd(tot)}</span></div>`+(mine?`<div class="cbtns"><button class="btn" id="cDl">下載訂單檔</button><button class="btn2" id="cCopy">複製文字版訂購資訊</button></div><p class="msg" style="text-align:center">把訂單檔傳給賣家（LINE、Email 都可以）。如果也訂了夜燈，夜燈的設計檔已經包含購物車的內容，傳那一個就好。</p>`:"")
+  :(mine?`<div class="cbtns"><button class="btn2" id="cGo">去看理線小物</button></div>`:"");
+ const S=window.__lp&&window.__lp.shop&&window.__lp.shop.seller;$("#cSeller").innerHTML="";if(S&&items.length)S.render($("#cSeller"),items,mine?code:view.code)}
+function openCart(v){view=v||null;renderCart();if(!dlg.open)dlg.showModal()}
+$("#cartBtn").onclick=()=>openCart(null);$("#cX").onclick=()=>dlg.close();
+dlg.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.del){cart.splice(+b.dataset.del,1);saveCart();renderCart()}
+ else if(b.id==="cGo"){dlg.close();setCat("shop")}
+ else if(b.id==="cCopy"){const t=cartText();try{await navigator.clipboard.writeText(t);b.textContent="✓ 已複製"}catch(_){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");b.textContent="✓ 已複製"}catch(__){b.textContent="請手動複製"}ta.remove()}setTimeout(()=>b.textContent="複製文字版訂購資訊",1800)}
+ else if(b.id==="cDl"){b.disabled=true;const fn=`${code}-理線小物訂單.json`,blob=new Blob([JSON.stringify({app:APP,v:1,code,created:new Date().toISOString(),items:fileItems(),summary:cartText()})],{type:"application/json"});
+  try{const dl=DL?await DL:null;if(dl){try{await dl.save({filename:fn,data:blob});b.textContent="✓ 訂單檔已儲存"}catch(err){b.textContent=err&&err.code==="declined"?"已取消":"儲存失敗，請再試一次"}}
+   else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);b.textContent="✓ 訂單檔已產生"}}catch(err){b.textContent="產生失敗，請再試一次"}
+  setTimeout(()=>{b.textContent="下載訂單檔";b.disabled=false},2000)}});
+const okItems=a=>(Array.isArray(a)?a:[]).filter(it=>it&&PROD[it.p]).slice(0,60).map(it=>({p:it.p,v:norm(it.p,it.v),price:Number.isFinite(+it.price)?+it.price:undefined}));
+function openOrder(j){const items=okItems(j.items);if(!items.length){alert("這個訂單檔裡沒有商品。");return}
+ const c=typeof j.code==="string"&&/^[\w-]{3,40}$/.test(j.code)?j.code:"（沒有編號）";document.dispatchEvent(new CustomEvent("lp:opened",{detail:{json:j}}));openCart({code:c,items})}
+function noteCart(j){const items=okItems(j.cart);if(!items.length)return;const n=$("#loadedNote"),b=document.createElement("button");b.className="btn2";b.style.cssText="margin-left:8px;min-height:32px";
+ b.textContent=`查看加購的 ${items.length} 件理線小物`;b.onclick=()=>openCart({code:typeof j.code==="string"?j.code:"",items});n.append(b)}
+badge();if(location.hash==="#cable")setTimeout(()=>setCat("shop"),0);
+return{APP,PROD,FILS,CAB,build,price,norm,itxt,vtxt,items:()=>cart,fileItems,lampLines,openOrder,noteCart,openCart,setCat}})();
+window.__lp={shop:SHOP,st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},get spec(){return lastSpec},priceInfo,PRICE,geo:{heightmap,topmap,layout,topDims,CLR,zoneEnd,colorPlan,packPlates,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
  setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()},
  enableColor(){CLR.ready=true;matUI()},
  setColorParams(o){Object.assign(CLR,o);if(st.mat!=="color")return;drawStrip();if(G)G.retex();else if(st.step===3)refreshSummary()}};
