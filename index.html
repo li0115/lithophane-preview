@@ -1068,12 +1068,18 @@ const DESK=(()=>{
  const earcut=KEYCAP.earcut;
  function segX(a,b,c,d){if(same(a,c)||same(a,d)||same(b,c)||same(b,d))return false;const d1=cr(c,d,a),d2=cr(c,d,b),d3=cr(a,b,c),d4=cr(a,b,d);return(d1>0)!==(d2>0)&&(d3>0)!==(d4>0)}
  // outer CCW + holes → one polygon, each hole joined to the nearest outer vertex it can see
+ const pip=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
  function bridge(outer,holes){let P=outer.slice();const mx=h=>Math.max(...h.map(p=>p[0])),hs=holes.slice().sort((a,b)=>mx(b)-mx(a));
-  hs.forEach((h,hi)=>{let m=0;h.forEach((p,i)=>{if(p[0]>h[m][0])m=i});const M=h[m],rest=[h,...hs.slice(hi+1)];let best=-1,bd=1e18;
-   P.forEach((p,i)=>{const dd=(p[0]-M[0])**2+(p[1]-M[1])**2;if(dd>=bd)return;let ok=true;
+  hs.forEach((h,hi)=>{let m=0;h.forEach((p,i)=>{if(p[0]>h[m][0])m=i});const M=h[m],rest=[h,...hs.slice(hi+1)];let best=-1;
+   const ord=P.map((p,i)=>[(p[0]-M[0])**2+(p[1]-M[1])**2,i]).sort((a,b)=>a[0]-b[0]);   // nearest first: the first one it can see wins
+   for(const[,i]of ord){const p=P[i];let ok=true;
     for(let k=0;k<P.length&&ok;k++)if(segX(M,p,P[k],P[(k+1)%P.length]))ok=false;
     for(const o of rest)for(let k=0;k<o.length&&ok;k++)if(segX(M,p,o[k],o[(k+1)%o.length]))ok=false;
-    if(ok){bd=dd;best=i}});
+    if(ok){const q=[(M[0]+p[0])/2,(M[1]+p[1])/2],q2=[M[0]+(p[0]-M[0])*.02,M[1]+(p[1]-M[1])*.02],q3=[p[0]+(M[0]-p[0])*.02,p[1]+(M[1]-p[1])*.02];   // the bridge must run through solid, not through a hole
+     for(const t of[q,q2,q3])if(!pip(t,outer)||holes.some(o=>pip(t,o)))ok=false;
+     if(ok){const ex=p[0]-M[0],ez=p[1]-M[1],L2=ex*ex+ez*ez;   // no other point may sit on (or within 0.03 of) the bridge
+      for(const o of[P,...rest]){for(const v of o){if(same(v,M)||same(v,p))continue;const t=((v[0]-M[0])*ex+(v[1]-M[1])*ez)/L2;if(t<=0||t>=1)continue;if(Math.hypot(M[0]+ex*t-v[0],M[1]+ez*t-v[1])<.03){ok=false;break}}if(!ok)break}}}
+    if(ok){best=i;break}}
    P=[...P.slice(0,best+1),...h.slice(m),...h.slice(0,m),M,P[best],...P.slice(best+1)]});
   return P}
  // flat shape (outer + holes) extruded from z0 to z1
@@ -1178,7 +1184,7 @@ const DESK=(()=>{
   for(let k=1;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=1;i<nx-1;i++){const a=V[I(i,j,k)],b=V[I(i,j+1,k)];if((a<0)!==(b<0))quad(cell(i-1,j,k-1),cell(i,j,k-1),cell(i,j,k),cell(i-1,j,k),a<0)}
   for(let k=0;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const a=V[I(i,j,k)],b=V[I(i,j,k+1)];if((a<0)!==(b<0))quad(cell(i-1,j-1,k),cell(i,j-1,k),cell(i,j,k),cell(i-1,j,k),!(a<0))}
   const out=new Float32Array(B.a);TPC.set(Hgt,out);return out}
- return{dial,DL,clicky,rcap,RC,sw,CK,tetra,xf,cat,relief,buf}})();
+ return{dial,DL,clicky,rcap,RC,sw,CK,tetra,xf,cat,relief,buf,prism,loft,circ,rr,rbox}})();
 /* 狀態轉盤的字：用客人裝置上的粗體字畫成 0.25 mm 一格的灰階圖，再轉成凸字 */
 const DLM=new Map();
 function dlBM(t){t=(t||"").trim();if(!t)return null;if(DLM.has(t))return DLM.get(t);const P=.25,w=Math.round(DESK.DL.TW/P),h=Math.round(DESK.DL.TH/P),S=4,c=document.createElement("canvas");c.width=w*S;c.height=h*S;
@@ -1267,7 +1273,7 @@ function norm(pid,v){v=v&&typeof v==="object"?v:{};const o={};for(const q of PRO
   if(q.t==="range"){x=+x;x=Number.isFinite(x)?Math.min(q.max,Math.max(q.min,Math.round(x/q.step)*q.step)):q.def;x=+x.toFixed(2)}
   else if(q.t==="cab")x=x in CAB?x:q.def;else if(q.t==="opt")x=q.opts.some(o=>o[0]===x)?x:q.def;else if(q.t==="yn")x=x?1:0;else if(q.t==="col")x=Number.isInteger(+x)&&FILS[+x]&&(!q.only||q.only.includes(+x))?+x:q.def;else if(q.t==="txt")x=typeof x==="string"?Array.from(x.replace(/[\u0000-\u001f\u007f<>]/g,"")).slice(0,q.max).join(""):q.def;else if(q.t==="img")x=typeof x==="string"&&(x===""||(x.length===5464&&/^[A-Za-z0-9+/]+={0,2}$/.test(x)))?x:"";else if(q.t==="ico")x=KCI.some(o=>o[0]===x)?x:q.def;
   else if(q.t==="qty"){x=Math.round(+x);x=Number.isFinite(x)?Math.min(q.max,Math.max(q.min,x)):q.def}o[q.k]=x}return o}
-const VT={clip:v=>`桌板 ${v.D} mm・${v.n} 條線・${CAB[v.cab].n}`,stick:v=>`${v.n} 孔・${CAB[v.cab].n}`,dock:v=>`${v.n} 孔・${CAB[v.cab].n}・${v.feet?"附":"不附"}防滑腳墊`,gear:v=>`${({s:"小",m:"中",l:"大"})[v.sz]}・${v.n} 顆行星齒輪`,kc:v=>`${v.sz}u・${v.mode==="t"?`「${v.txt}」`:v.mode==="i"?(KCI.find(o=>o[0]===v.ico)||[,""])[1]:"圖片剪影"}・${v.inv?"背景亮":"圖案亮"}`,dial:v=>`${v.n} 種狀態「${Array.from({length:+v.n},(_,i)=>v["s"+i]).filter(Boolean).join("／")}」・前板${FILS[v.col][0]}、轉盤${FILS[v.col2][0]}、字${FILS[v.tcol][0]}`,click:v=>`${v.n} 鍵・${v.form==="ring"?"鑰匙圈（附金屬圈）":"桌上"}・${v.mode==="b"?"鍵帽空白":v.mode==="t"?Array.from({length:+v.n},(_,i)=>`「${v["k"+i]}」`).join(""):Array.from({length:+v.n},(_,i)=>(KCI.find(o=>o[0]===v["i"+i])||[,""])[1]).join("、")}・附青軸・外殼${FILS[v.col][0]}、鍵帽${FILS[v.col2][0]}${v.mode==="b"?"":"、刻字"+FILS[v.tcol][0]}`,tp:v=>`${({s:"小",m:"中"})[v.sz]}・一組 ${v.n} 個`},vtxt=(pid,v)=>VT[pid](v);
+const VT={clip:v=>`桌板 ${v.D} mm・${v.n} 條線・${CAB[v.cab].n}`,stick:v=>`${v.n} 孔・${CAB[v.cab].n}`,dock:v=>`${v.n} 孔・${CAB[v.cab].n}・${v.feet?"附":"不附"}防滑腳墊`,gear:v=>`${({s:"小",m:"中",l:"大"})[v.sz]}・${v.n} 顆行星齒輪`,kc:v=>`${v.sz}u・${v.mode==="t"?`「${v.txt}」`:v.mode==="i"?(KCI.find(o=>o[0]===v.ico)||[,""])[1]:"圖片剪影"}・${v.inv?"背景亮":"圖案亮"}`,dial:v=>`${v.n} 種狀態「${Array.from({length:+v.n},(_,i)=>v["s"+i]).filter(Boolean).join("／")}」・前板${FILS[v.col][0]}、轉盤${FILS[v.col2][0]}、字${FILS[v.tcol][0]}`,click:v=>`${v.n} 鍵・${v.form==="ring"?"鑰匙圈（附金屬圈）":"桌上"}・${v.mode==="b"?"鍵帽空白":v.mode==="t"?Array.from({length:+v.n},(_,i)=>`「${v["k"+i]}」`).join(""):Array.from({length:+v.n},(_,i)=>(KCI.find(o=>o[0]===v["i"+i])||[,""])[1]).join("、")}・附青軸・外殼${FILS[v.col][0]}、鍵帽${FILS[v.col2][0]}${v.mode==="b"?"":"、刻字"+FILS[v.tcol][0]}`,tp:v=>`${({s:"小",m:"中"})[v.sz]}・一組 ${v.n} 個`},vtxt=(pid,v)=>(VT[pid]||PROD[pid].vt)(v);
 const itxt=it=>`${PROD[it.p].name}（${vtxt(it.p,it.v)}${it.p==="dial"||it.p==="click"?"":`・${FILS[it.v.col][0]}色`}）× ${it.v.qty} ${PROD[it.p].unit}`;
 function vol(g){const a=g.attributes.position.array,ix=g.index?g.index.array:null,n=ix?ix.length:a.length/3;let s=0;
  for(let i=0;i<n;i+=3){const p=(ix?ix[i]:i)*3,q=(ix?ix[i+1]:i+1)*3,r=(ix?ix[i+2]:i+2)*3;s+=a[p]*(a[q+1]*a[r+2]-a[q+2]*a[r+1])-a[p+1]*(a[q]*a[r+2]-a[q+2]*a[r])+a[p+2]*(a[q]*a[r+1]-a[q+1]*a[r])}return Math.abs(s/6)}
@@ -1385,7 +1391,7 @@ function setCat(c){if(c==="shop")c="cable";const shop=c in CATS;if(shop)SC=c;doc
  try{history.replaceState(null,"",shop?"#"+c:location.pathname+location.search)}catch(e){}if(shop)showGrid();else window.dispatchEvent(new Event("resize"));window.scrollTo(0,0)}
 function showGrid(){$("#pcfg").hidden=true;$("#pgrid").hidden=false;const th=makeThumbs();$("#shopH").textContent=CATS[SC].n;$("#shopP").textContent=CATS[SC].d;$("#pBack").textContent="‹ 所有"+CATS[SC].n;
  $("#pgrid").innerHTML=Object.entries(PROD).filter(([,pr])=>pr.cat===SC).map(([pid,pr])=>{const lo={p:pid,v:Object.fromEntries(pr.params.map(q=>[q.k,q.t==="range"||q.t==="qty"?q.min:q.t==="opt"?q.opts[0][0]:q.def]))};
-  return`<button class="pcard" data-p="${pid}"><img src="${PHOTO[pid]||th[pid]||""}" alt="${esc(pr.name)}"><div><b>${esc(pr.name)}</b><p>${esc(pr.desc)}</p><span>${ntd(price(lo).price)} 起</span></div></button>`}).join("")}
+  return`<button class="pcard" data-p="${pid}"><img src="${PHOTO[pid]||pr.photo||th[pid]||""}" alt="${esc(pr.name)}"><div><b>${esc(pr.name)}</b><p>${esc(pr.desc)}</p><span>${ntd(price(lo).price)} 起</span></div></button>`}).join("")}
 function showCfg(pid,v){cur={p:pid,v:norm(pid,v||defV(pid))};if(pid==="kc"&&V)V.bl=V.bl||1;$("#pgrid").hidden=true;$("#pcfg").hidden=false;$("#pName").textContent=PROD[pid].name;$("#pDesc").textContent=PROD[pid].desc;
  ctlUI();const W=viewer();requestAnimationFrame(()=>{W.size();redraw(true)});window.scrollTo(0,0)}
 function ctlUI(){const pr=PROD[cur.p],v=cur.v;$("#pCtl").innerHTML=pr.params.map(q=>{const x=v[q.k];if(q.when&&!q.when(v))return"";
@@ -1446,7 +1452,7 @@ function noteCart(j){const items=okItems(j.cart);if(!items.length)return;const n
 const hashCat=()=>{const h=location.hash.slice(1);return h in CATS?h:"lamp"};
 badge();if(hashCat()!=="lamp")setTimeout(()=>setCat(hashCat()),0);
 window.addEventListener("hashchange",()=>{const c=hashCat(),now=document.body.classList.contains("shopmode")?SC:"lamp";if(c!==now)setCat(c)});
-return{APP,PROD,FILS,CAB,build,price,norm,itxt,vtxt,items:()=>cart,fileItems,lampLines,openOrder,noteCart,openCart,setCat,_v:()=>V}})();
+return{APP,PROD,DESK,FILS,CAB,build,price,norm,itxt,vtxt,items:()=>cart,fileItems,lampLines,openOrder,noteCart,openCart,setCat,_v:()=>V,_cur:()=>cur}})();
 window.__lp={shop:SHOP,st,go,toggleLamp,designData,openDesign,get G(){return G},get code(){return code},get spec(){return lastSpec},priceInfo,PRICE,geo:{heightmap,topmap,layout,topDims,CLR,zoneEnd,colorPlan,packPlates,get T_MIN(){return T_MIN},get T_MAX(){return T_MAX},T_BLANK,BAND,BASE_H},
  setThickness(a,b){T_MIN=a;T_MAX=b;if(G){G.U.uTmin.value=a;G.U.uTmax.value=b;G.rebuild(false)}else if(st.step===3)refreshSummary()},
  enableColor(){CLR.ready=true;matUI()},
